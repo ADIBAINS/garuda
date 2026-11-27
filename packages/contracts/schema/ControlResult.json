@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "MissionState": {
+      "description": "Mission execution state.",
+      "enum": [
+        "configured",
+        "running",
+        "stopped",
+        "completed",
+        "failed"
+      ],
+      "title": "MissionState",
+      "type": "string"
+    },
+    "MissionStatus": {
+      "additionalProperties": false,
+      "description": "Current mission execution status.",
+      "properties": {
+        "mission_id": {
+          "description": "Deterministic UUIDv5 mission identifier.",
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "mission_time_us": {
+          "description": "Mission-relative time in microseconds.",
+          "minimum": 0,
+          "title": "Mission Time Us",
+          "type": "integer"
+        },
+        "state": {
+          "$ref": "#/$defs/MissionState",
+          "description": "Current mission state."
+        }
+      },
+      "required": [
+        "mission_id",
+        "state",
+        "mission_time_us"
+      ],
+      "title": "MissionStatus",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Typed result of a local simulator control request.",
+  "properties": {
+    "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+    },
+    "detail": {
+      "title": "Detail",
+      "type": "string"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MissionStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "accepted",
+    "detail"
+  ],
+  "title": "ControlResult",
+  "type": "object"
+}

@@ -1,0 +1,24 @@
+{
+  "families": [
+    "healthy",
+    "misfire",
+    "injector_abnormality",
+    "cooling_degradation",
+    "lubrication_issue",
+    "sensor_failure",
+    "combustion_instability",
+    "abnormal_vibration"
+  ],
+  "ground_truth_runtime_feature": false,
+  "missions": 128,
+  "profiles": [
+    "endurance",
+    "high_altitude",
+    "hot_weather",
+    "rapid_throttle"
+  ],
+  "rows": 768,
+  "sha256": "43a64504bebd2b2c0fd144d734820d5459b1d4f6f3ab6b544934434929936d63",
+  "simulation_calibrated": true,
+  "synthetic": true
+}

@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "Quality": {
+      "description": "Telemetry quality classification.",
+      "enum": [
+        "good",
+        "estimated",
+        "stale",
+        "unavailable",
+        "invalid"
+      ],
+      "title": "Quality",
+      "type": "string"
+    },
+    "RecordMetadata": {
+      "additionalProperties": false,
+      "description": "Version and provenance metadata present at public boundaries.",
+      "properties": {
+        "config_version": {
+          "description": "Configuration version.",
+          "title": "Config Version",
+          "type": "string"
+        },
+        "ingest_timestamp": {
+          "description": "UTC-aware ingest timestamp.",
+          "format": "date-time",
+          "title": "Ingest Timestamp",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model version when applicable.",
+          "title": "Model Version"
+        },
+        "schema_version": {
+          "description": "Contract schema version.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Monotonic source sequence.",
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceKind",
+          "description": "Record origin."
+        },
+        "source_timestamp": {
+          "description": "UTC-aware source timestamp.",
+          "format": "date-time",
+          "title": "Source Timestamp",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": true,
+          "description": "Whether this record contains synthetic data.",
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_timestamp",
+        "ingest_timestamp",
+        "sequence",
+        "config_version",
+        "source"
+      ],
+      "title": "RecordMetadata",
+      "type": "object"
+    },
+    "SourceKind": {
+      "description": "Origin of a public record.",
+      "enum": [
+        "simulator",
+        "live_can",
+        "replay",
+        "rule",
+        "model"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "TelemetrySample": {
+      "additionalProperties": false,
+      "description": "A decoded canonical telemetry sample.",
+      "properties": {
+        "can_id": {
+          "description": "CAN extended identifier.",
+          "maximum": 536870911,
+          "minimum": 0,
+          "title": "Can Id",
+          "type": "integer"
+        },
+        "channel": {
+          "description": "Stable channel name.",
+          "title": "Channel",
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/$defs/RecordMetadata",
+          "description": "Record provenance."
+        },
+        "mission_id": {
+          "description": "Owning mission.",
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "mission_time_us": {
+          "description": "Mission-relative timestamp.",
+          "minimum": 0,
+          "title": "Mission Time Us",
+          "type": "integer"
+        },
+        "quality": {
+          "$ref": "#/$defs/Quality",
+          "description": "Sample quality."
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Canonical SI unit."
+        },
+        "value": {
+          "description": "Canonical SI value.",
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mission_id",
+        "mission_time_us",
+        "can_id",
+        "channel",
+        "value",
+        "unit",
+        "quality",
+        "metadata"
+      ],
+      "title": "TelemetrySample",
+      "type": "object"
+    },
+    "Unit": {
+      "description": "Supported canonical SI unit symbols.",
+      "enum": [
+        "1",
+        "rpm",
+        "K",
+        "Pa",
+        "kg/s",
+        "m/s²",
+        "V",
+        "A",
+        "m",
+        "s",
+        "rad"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One-mission bounded telemetry history.",
+  "properties": {
+    "channel": {
+      "title": "Channel",
+      "type": "string"
+    },
+    "decimated": {
+      "default": false,
+      "title": "Decimated",
+      "type": "boolean"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/TelemetrySample"
+      },
+      "maxItems": 2000,
+      "title": "Items",
+      "type": "array"
+    },
+    "mission_id": {
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mission_id",
+    "channel",
+    "items"
+  ],
+  "title": "TelemetryHistory",
+  "type": "object"
+}

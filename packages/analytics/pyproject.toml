@@ -1,0 +1,11 @@
+[project]
+name = "garuda-analytics"
+version = "0.3.0"
+description = "Deterministic Garuda predictive analytics"
+requires-python = ">=3.12,<3.13"
+dependencies = ["garuda-contracts", "numpy>=2.0", "scipy>=1.14", "scikit-learn>=1.6", "joblib>=1.4"]
+[tool.uv.sources]
+garuda-contracts = { workspace = true }
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

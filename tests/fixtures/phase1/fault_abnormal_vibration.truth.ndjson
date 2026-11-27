@@ -1,0 +1,4 @@
+{"faults":{"abnormal_vibration":0.0},"mission_id":"4eb31149-6c59-5c15-a8f4-24c57cf2a053","mission_time_us":0,"profile":"endurance"}
+{"faults":{"abnormal_vibration":0.15},"mission_id":"4eb31149-6c59-5c15-a8f4-24c57cf2a053","mission_time_us":50000,"profile":"endurance"}
+{"faults":{"abnormal_vibration":0.3},"mission_id":"4eb31149-6c59-5c15-a8f4-24c57cf2a053","mission_time_us":100000,"profile":"endurance"}
+{"faults":{"abnormal_vibration":0.44999999999999996},"mission_id":"4eb31149-6c59-5c15-a8f4-24c57cf2a053","mission_time_us":150000,"profile":"endurance"}

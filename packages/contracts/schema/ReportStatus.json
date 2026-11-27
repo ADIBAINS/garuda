@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "ReportFormat": {
+      "description": "Supported deterministic report format.",
+      "enum": [
+        "html",
+        "pdf"
+      ],
+      "title": "ReportFormat",
+      "type": "string"
+    },
+    "ReportState": {
+      "description": "Report generation state.",
+      "enum": [
+        "pending",
+        "running",
+        "complete",
+        "failed"
+      ],
+      "title": "ReportState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Current report generation and capability status.",
+  "properties": {
+    "available_formats": {
+      "items": {
+        "$ref": "#/$defs/ReportFormat"
+      },
+      "title": "Available Formats",
+      "type": "array"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "mission_id": {
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "pdf_available": {
+      "title": "Pdf Available",
+      "type": "boolean"
+    },
+    "pdf_unavailable_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pdf Unavailable Reason"
+    },
+    "report_id": {
+      "format": "uuid",
+      "title": "Report Id",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/ReportState"
+    }
+  },
+  "required": [
+    "report_id",
+    "mission_id",
+    "state",
+    "pdf_available"
+  ],
+  "title": "ReportStatus",
+  "type": "object"
+}

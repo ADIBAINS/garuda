@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "ReplaySpeed": {
+      "description": "Canonical production replay speed multiplier.",
+      "enum": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "title": "ReplaySpeed",
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Validated replay control request.",
+  "properties": {
+    "action": {
+      "pattern": "^(pause|resume|stop|seek|speed)$",
+      "title": "Action",
+      "type": "string"
+    },
+    "seek_us": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seek Us"
+    },
+    "speed": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReplaySpeed"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "title": "ReplayControl",
+  "type": "object"
+}

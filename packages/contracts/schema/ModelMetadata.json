@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "Verified runtime artifact and explanation state.",
+  "properties": {
+    "feature_version": {
+      "title": "Feature Version",
+      "type": "string"
+    },
+    "healthy": {
+      "title": "Healthy",
+      "type": "boolean"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Version"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "rule_only": {
+      "title": "Rule Only",
+      "type": "boolean"
+    },
+    "shap_available": {
+      "title": "Shap Available",
+      "type": "boolean"
+    },
+    "shap_unavailable_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Shap Unavailable Reason"
+    },
+    "synthetic": {
+      "default": true,
+      "title": "Synthetic",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "feature_version",
+    "healthy",
+    "rule_only",
+    "reason",
+    "shap_available"
+  ],
+  "title": "ModelMetadata",
+  "type": "object"
+}

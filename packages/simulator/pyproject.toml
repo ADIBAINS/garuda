@@ -1,0 +1,17 @@
+[project]
+name = "garuda-simulator"
+version = "0.1.0"
+description = "Deterministic Garuda reduced-order engine simulator"
+requires-python = ">=3.12,<3.13"
+dependencies = ["garuda-contracts", "garuda-can-gateway", "numpy>=2.0", "pyyaml>=6.0"]
+
+[project.scripts]
+garuda-sim = "garuda_simulator.cli:main"
+
+[tool.uv.sources]
+garuda-contracts = { workspace = true }
+garuda-can-gateway = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

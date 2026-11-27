@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "description": "Visible degraded operating state.",
+  "properties": {
+    "active": {
+      "title": "Active",
+      "type": "boolean"
+    },
+    "persistence_spooling": {
+      "default": false,
+      "title": "Persistence Spooling",
+      "type": "boolean"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    },
+    "rul_available": {
+      "default": true,
+      "title": "Rul Available",
+      "type": "boolean"
+    },
+    "rule_only": {
+      "default": false,
+      "title": "Rule Only",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "active"
+  ],
+  "title": "DegradedMode",
+  "type": "object"
+}

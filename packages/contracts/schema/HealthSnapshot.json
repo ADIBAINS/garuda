@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "RecordMetadata": {
+      "additionalProperties": false,
+      "description": "Version and provenance metadata present at public boundaries.",
+      "properties": {
+        "config_version": {
+          "description": "Configuration version.",
+          "title": "Config Version",
+          "type": "string"
+        },
+        "ingest_timestamp": {
+          "description": "UTC-aware ingest timestamp.",
+          "format": "date-time",
+          "title": "Ingest Timestamp",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model version when applicable.",
+          "title": "Model Version"
+        },
+        "schema_version": {
+          "description": "Contract schema version.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Monotonic source sequence.",
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceKind",
+          "description": "Record origin."
+        },
+        "source_timestamp": {
+          "description": "UTC-aware source timestamp.",
+          "format": "date-time",
+          "title": "Source Timestamp",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": true,
+          "description": "Whether this record contains synthetic data.",
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_timestamp",
+        "ingest_timestamp",
+        "sequence",
+        "config_version",
+        "source"
+      ],
+      "title": "RecordMetadata",
+      "type": "object"
+    },
+    "SourceKind": {
+      "description": "Origin of a public record.",
+      "enum": [
+        "simulator",
+        "live_can",
+        "replay",
+        "rule",
+        "model"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Exactly seven subsystem scores and conservative overall health.",
+  "properties": {
+    "combustion": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Combustion",
+      "type": "number"
+    },
+    "cooling": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Cooling",
+      "type": "number"
+    },
+    "electrical": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Electrical",
+      "type": "number"
+    },
+    "fuel_injection": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Fuel Injection",
+      "type": "number"
+    },
+    "lubrication": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Lubrication",
+      "type": "number"
+    },
+    "metadata": {
+      "$ref": "#/$defs/RecordMetadata",
+      "description": "Record provenance."
+    },
+    "mission_id": {
+      "description": "Owning mission.",
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "mission_time_us": {
+      "description": "Mission-relative analysis time.",
+      "minimum": 0,
+      "title": "Mission Time Us",
+      "type": "integer"
+    },
+    "overall": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Overall",
+      "type": "number"
+    },
+    "sensor_data_quality": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Sensor Data Quality",
+      "type": "number"
+    },
+    "vibration": {
+      "description": "Bounded score from zero to 100.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Vibration",
+      "type": "number"
+    }
+  },
+  "required": [
+    "mission_id",
+    "mission_time_us",
+    "combustion",
+    "cooling",
+    "lubrication",
+    "fuel_injection",
+    "vibration",
+    "electrical",
+    "sensor_data_quality",
+    "overall",
+    "metadata"
+  ],
+  "title": "HealthSnapshot",
+  "type": "object"
+}

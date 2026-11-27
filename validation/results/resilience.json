@@ -1,0 +1,43 @@
+{
+  "claim_boundary": "synthetic simulation-calibrated evidence; no certification or real-engine claim",
+  "database_spool": {
+    "drained": 2,
+    "order": [
+      "1",
+      "2"
+    ],
+    "passed": true,
+    "reconciled": true,
+    "spooled": 2
+  },
+  "kind": "resilience",
+  "malformed_frames": {
+    "passed": true,
+    "quarantined": 1,
+    "reason": "invalid_dlc",
+    "silent_drops": 0
+  },
+  "ml": {
+    "outage_detection_logical_seconds": 5.000001,
+    "passed": true,
+    "recovery_logical_seconds": 0.3,
+    "recovery_threshold_max": 30.0,
+    "rul_suppressed": true,
+    "rule_only": true,
+    "threshold_max": 5.0
+  },
+  "passed": true,
+  "schema_version": "1.0.0",
+  "simulation_calibrated": true,
+  "synthetic": true,
+  "websocket_reconnect": {
+    "backfill_sequences": [
+      3
+    ],
+    "expected": [
+      3
+    ],
+    "passed": true,
+    "resync_type": "resync_required"
+  }
+}

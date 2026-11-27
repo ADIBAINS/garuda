@@ -1,0 +1,21 @@
+{
+  "actual_wall_seconds": 1.123322,
+  "claim_boundary": "synthetic simulation-calibrated evidence; no certification or real-engine claim",
+  "configured_wall_seconds": 1.0,
+  "container_oom": null,
+  "container_reason": "portable process smoke only; Compose stack was not started",
+  "container_restarts": null,
+  "cycles": 1,
+  "full_command": "uv run python scripts/validation/harness.py soak --seconds 7200",
+  "kind": "soak",
+  "passed": true,
+  "process_completed": true,
+  "resources": {
+    "process_cpu_seconds": 1.117298,
+    "process_max_rss_kib": 156532,
+    "validation_disk_bytes_delta": -1
+  },
+  "schema_version": "1.0.0",
+  "simulation_calibrated": true,
+  "synthetic": true
+}

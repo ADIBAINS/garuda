@@ -1,0 +1,363 @@
+{
+  "$defs": {
+    "ChannelState": {
+      "additionalProperties": false,
+      "description": "Synchronized measured and expected channel state.",
+      "properties": {
+        "channel": {
+          "description": "Stable channel name.",
+          "title": "Channel",
+          "type": "string"
+        },
+        "confidence": {
+          "description": "State confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "expected": {
+          "description": "Physics-expected value.",
+          "title": "Expected",
+          "type": "number"
+        },
+        "filtered": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Robust filtered estimate.",
+          "title": "Filtered"
+        },
+        "freshness_us": {
+          "description": "Age in microseconds.",
+          "minimum": 0,
+          "title": "Freshness Us",
+          "type": "integer"
+        },
+        "is_estimated": {
+          "description": "Whether filtered state relies on estimation.",
+          "title": "Is Estimated",
+          "type": "boolean"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Original measurement.",
+          "title": "Measured"
+        },
+        "normalized_residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residual divided by healthy scale.",
+          "title": "Normalized Residual"
+        },
+        "quality": {
+          "$ref": "#/$defs/Quality",
+          "description": "Current quality."
+        },
+        "residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Measured minus expected.",
+          "title": "Residual"
+        },
+        "trend": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recent change rate in SI units per second.",
+          "title": "Trend"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Canonical SI unit."
+        }
+      },
+      "required": [
+        "channel",
+        "unit",
+        "expected",
+        "freshness_us",
+        "quality",
+        "confidence",
+        "is_estimated"
+      ],
+      "title": "ChannelState",
+      "type": "object"
+    },
+    "Quality": {
+      "description": "Telemetry quality classification.",
+      "enum": [
+        "good",
+        "estimated",
+        "stale",
+        "unavailable",
+        "invalid"
+      ],
+      "title": "Quality",
+      "type": "string"
+    },
+    "RecordMetadata": {
+      "additionalProperties": false,
+      "description": "Version and provenance metadata present at public boundaries.",
+      "properties": {
+        "config_version": {
+          "description": "Configuration version.",
+          "title": "Config Version",
+          "type": "string"
+        },
+        "ingest_timestamp": {
+          "description": "UTC-aware ingest timestamp.",
+          "format": "date-time",
+          "title": "Ingest Timestamp",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model version when applicable.",
+          "title": "Model Version"
+        },
+        "schema_version": {
+          "description": "Contract schema version.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Monotonic source sequence.",
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceKind",
+          "description": "Record origin."
+        },
+        "source_timestamp": {
+          "description": "UTC-aware source timestamp.",
+          "format": "date-time",
+          "title": "Source Timestamp",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": true,
+          "description": "Whether this record contains synthetic data.",
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_timestamp",
+        "ingest_timestamp",
+        "sequence",
+        "config_version",
+        "source"
+      ],
+      "title": "RecordMetadata",
+      "type": "object"
+    },
+    "SourceKind": {
+      "description": "Origin of a public record.",
+      "enum": [
+        "simulator",
+        "live_can",
+        "replay",
+        "rule",
+        "model"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "SubsystemState": {
+      "additionalProperties": false,
+      "description": "Named subsystem state and confidence.",
+      "properties": {
+        "confidence": {
+          "description": "Subsystem confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "degraded": {
+          "description": "Whether subsystem state is degraded.",
+          "title": "Degraded",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Subsystem name.",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "confidence",
+        "degraded"
+      ],
+      "title": "SubsystemState",
+      "type": "object"
+    },
+    "TwinConfidence": {
+      "additionalProperties": false,
+      "description": "Aggregate twin confidence detail.",
+      "properties": {
+        "available_channels": {
+          "description": "Available channel count.",
+          "minimum": 0,
+          "title": "Available Channels",
+          "type": "integer"
+        },
+        "overall": {
+          "description": "Overall confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Overall",
+          "type": "number"
+        },
+        "total_channels": {
+          "description": "Configured channel count.",
+          "minimum": 1,
+          "title": "Total Channels",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "overall",
+        "available_channels",
+        "total_channels"
+      ],
+      "title": "TwinConfidence",
+      "type": "object"
+    },
+    "TwinSnapshot": {
+      "additionalProperties": false,
+      "description": "Twin state at one deterministic analysis tick.",
+      "properties": {
+        "channels": {
+          "description": "Channel states.",
+          "items": {
+            "$ref": "#/$defs/ChannelState"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/TwinConfidence",
+          "description": "Aggregate confidence."
+        },
+        "metadata": {
+          "$ref": "#/$defs/RecordMetadata",
+          "description": "Record provenance."
+        },
+        "mission_id": {
+          "description": "Owning mission.",
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "mission_time_us": {
+          "description": "Mission-relative analysis time.",
+          "minimum": 0,
+          "title": "Mission Time Us",
+          "type": "integer"
+        },
+        "subsystems": {
+          "description": "Subsystem states.",
+          "items": {
+            "$ref": "#/$defs/SubsystemState"
+          },
+          "title": "Subsystems",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mission_id",
+        "mission_time_us",
+        "channels",
+        "subsystems",
+        "confidence",
+        "metadata"
+      ],
+      "title": "TwinSnapshot",
+      "type": "object"
+    },
+    "Unit": {
+      "description": "Supported canonical SI unit symbols.",
+      "enum": [
+        "1",
+        "rpm",
+        "K",
+        "Pa",
+        "kg/s",
+        "m/s²",
+        "V",
+        "A",
+        "m",
+        "s",
+        "rad"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Twin stream payload.",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/TwinSnapshot"
+    },
+    "type": {
+      "const": "twin",
+      "default": "twin",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "title": "TwinPayload",
+  "type": "object"
+}

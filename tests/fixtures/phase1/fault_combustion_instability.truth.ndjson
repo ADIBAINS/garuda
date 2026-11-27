@@ -1,0 +1,4 @@
+{"faults":{"combustion_instability":0.0},"mission_id":"abe366ff-5348-53a2-b4ee-b400e439da5a","mission_time_us":0,"profile":"endurance"}
+{"faults":{"combustion_instability":0.15},"mission_id":"abe366ff-5348-53a2-b4ee-b400e439da5a","mission_time_us":50000,"profile":"endurance"}
+{"faults":{"combustion_instability":0.3},"mission_id":"abe366ff-5348-53a2-b4ee-b400e439da5a","mission_time_us":100000,"profile":"endurance"}
+{"faults":{"combustion_instability":0.44999999999999996},"mission_id":"abe366ff-5348-53a2-b4ee-b400e439da5a","mission_time_us":150000,"profile":"endurance"}

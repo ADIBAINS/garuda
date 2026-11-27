@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+severity: {minimum: 0, maximum: 1}
+behaviors: [ramp, step, intermittent]
+families:
+  misfire: {submodes: [selected_cylinder], effects: [egt_loss, rpm_ripple, engine_order_vibration]}
+  injector_abnormality: {submodes: [restriction, leak, timing], effects: [egt_imbalance, fuel_residual, pulse_residual]}
+  cooling_degradation: {submodes: [airflow, heat_rejection], effects: [cht_rise]}
+  lubrication_issue: {submodes: [leakage, friction], effects: [oil_pressure_loss, oil_heat, vibration]}
+  sensor_failure: {submodes: [drift, freeze, dropout], effects: [measurement_only]}
+  combustion_instability: {submodes: [variance], effects: [egt_variance, rpm_variance, broadband_vibration]}
+  abnormal_vibration: {submodes: [harmonic, bearing], effects: [spectral_growth]}

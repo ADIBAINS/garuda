@@ -1,0 +1,57 @@
+{
+  "fault_abnormal_vibration": {
+    "capture_sha256": "706e13fe58d9c0aab700cc1b7e4ad8eff5b05f97fecc7395c8b5a4aac5b01771",
+    "mission_id": "4eb31149-6c59-5c15-a8f4-24c57cf2a053",
+    "truth_sha256": "1194a01a8c7210b883788f5b7feffe12b41e10abde651a9b20070967ea775f82"
+  },
+  "fault_combustion_instability": {
+    "capture_sha256": "5043643394c66164fd65dd3f6c8e0d8ddb02a01809bea97868b8031b8c581204",
+    "mission_id": "abe366ff-5348-53a2-b4ee-b400e439da5a",
+    "truth_sha256": "921e049e4b2df83592bcd3625d187aad26d1715d170dc425eb80de69e46bdd1e"
+  },
+  "fault_cooling_degradation": {
+    "capture_sha256": "b24c21ce0fe00a3890e5c4ebcaf61b58bfd8f8d70eb1d3946db4dff8d45eae21",
+    "mission_id": "f9513b51-c879-5524-88e6-71e963d0d966",
+    "truth_sha256": "a9399e9e57339df62e2ecb1f924238e7ed5c5364c9155594d895c9570dedb807"
+  },
+  "fault_injector_abnormality": {
+    "capture_sha256": "cc3ff0d925fef4bd4e8f8db37d5d6b4e9b5e18da3fbf7743f88e09d55a181656",
+    "mission_id": "b78f81e8-a934-5dd5-8780-31c48c3959bf",
+    "truth_sha256": "74f1a5768f7885c9dbce8e90ba7f92163483b57d1bec59a53711eba6c155f49a"
+  },
+  "fault_lubrication_issue": {
+    "capture_sha256": "daf56cfd723b2a3a1ca417653074f6f964102550c08d5486ec7dd19bef71832d",
+    "mission_id": "335d6251-279d-521e-9edd-6381d9f73e96",
+    "truth_sha256": "91c7e04d39c7d17c06928e98d29b332e74c265b584fa263ba00088702b4d43d5"
+  },
+  "fault_misfire": {
+    "capture_sha256": "2789d43920778e2342ec09ed6896ac8d5c5d14128c5353d45cc860f5fc3486b7",
+    "mission_id": "9ee842db-86dc-5178-9828-259215ebc764",
+    "truth_sha256": "616a2f127b0315a1a05f4bf4b1d21926d272f2e8e5b35a46a7d56d3e003ba2fc"
+  },
+  "fault_sensor_failure": {
+    "capture_sha256": "c65fe9a51f82c4bb05bcbc5d03fd7ea762e3dddcf10ccad97d576fd6f5b5223b",
+    "mission_id": "08493637-c939-5ee4-9c66-63d9e4117e8e",
+    "truth_sha256": "ce43a43cd6cce24bd51bc6a5598e5ed0da894da3951a04d4d3cba1c1814653ca"
+  },
+  "healthy_endurance": {
+    "capture_sha256": "23cd9d6ff1bce3a08bae29806a6ba0815c36477eec1774cebdfb36642f572a79",
+    "mission_id": "f4f4c6a1-f478-5c4e-8ebc-c14d5dda61cc",
+    "truth_sha256": "f52bf16739110d3ef0a6564cfc03f17adf026e7c38a7d342b6c6e4499cda760f"
+  },
+  "profile_high_altitude": {
+    "capture_sha256": "12f86651913f7c28dc7e93e5491f1b3193ab8a66e71797164903f4505b5f0736",
+    "mission_id": "3db646b6-c8bd-5f7f-bc95-ecbb527d59a9",
+    "truth_sha256": "f9629ad97815b442e1547de614e83cad2fe56f0f8e63edb07db99f4dcc123b8a"
+  },
+  "profile_hot_weather": {
+    "capture_sha256": "500dd6b390f8b37681f51d24f2e0449a5584d640c9d724c6c8b29063199fe113",
+    "mission_id": "c7dbb812-6f84-5a0a-8fdd-b092bab8a02c",
+    "truth_sha256": "8018efc3e25dd0aa56ebf48b88ba39dab85ae9362f9f8708ed0d928f5d543ad9"
+  },
+  "profile_rapid_throttle": {
+    "capture_sha256": "92869c9e2a1a60bc8d6010ef618d6e4770d3cf92778f27b3684a453066fa62c4",
+    "mission_id": "e65a8af4-3d10-5d4b-861b-349cb42fdea7",
+    "truth_sha256": "40fed0a301c30644150dfc0c306138281f9a9b5fce4205ab406bc39a89e630e6"
+  }
+}

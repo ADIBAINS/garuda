@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "description": "Version and integrity metadata for one component.",
+  "properties": {
+    "component": {
+      "title": "Component",
+      "type": "string"
+    },
+    "sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sha256"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "component",
+    "version"
+  ],
+  "title": "ComponentVersion",
+  "type": "object"
+}

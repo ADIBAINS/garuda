@@ -1,0 +1,58 @@
+{
+  "additionalProperties": false,
+  "description": "Evidence for a rejected or late CAN frame.",
+  "properties": {
+    "mission_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Mission when recoverable.",
+      "title": "Mission Id"
+    },
+    "observed_at": {
+      "description": "UTC observation time.",
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "raw_hex": {
+      "description": "Original frame bytes as hexadecimal.",
+      "pattern": "^[0-9a-fA-F]*$",
+      "title": "Raw Hex",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Machine-readable rejection reason.",
+      "title": "Reason",
+      "type": "string"
+    },
+    "sequence": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Sequence when decodable.",
+      "title": "Sequence"
+    }
+  },
+  "required": [
+    "observed_at",
+    "reason",
+    "raw_hex"
+  ],
+  "title": "QuarantineRecord",
+  "type": "object"
+}

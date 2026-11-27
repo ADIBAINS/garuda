@@ -1,0 +1,161 @@
+{
+  "confusion_matrix": {
+    "labels": [
+      "abnormal_vibration",
+      "combustion_instability",
+      "cooling_degradation",
+      "healthy",
+      "injector_abnormality",
+      "lubrication_issue",
+      "misfire",
+      "sensor_failure"
+    ],
+    "values": [
+      [
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        18,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        18,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12
+      ]
+    ]
+  },
+  "drift_vs_overheat": {
+    "cooling_recall": 1.0,
+    "sensor_drift_recall": 1.0
+  },
+  "false_alarms_per_mission_hour": 0.0,
+  "lead_time_seconds": null,
+  "limitations": [
+    "Bounded synthetic vectors are not real-engine validation.",
+    "Lead time and RUL accuracy require longer held-out trajectories and are not claimed."
+  ],
+  "macro_f1": 1.0,
+  "macro_precision": 1.0,
+  "macro_recall": 1.0,
+  "per_fault": {
+    "abnormal_vibration": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "combustion_instability": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "cooling_degradation": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "healthy": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "injector_abnormality": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "lubrication_issue": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "misfire": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "sensor_failure": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "per_profile_accuracy": {
+    "endurance": 1.0,
+    "high_altitude": 1.0,
+    "hot_weather": 1.0,
+    "rapid_throttle": 1.0
+  },
+  "rul_error": null,
+  "simulation_calibrated": true,
+  "split": "untouched mission-level test",
+  "synthetic": true
+}

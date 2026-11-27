@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "AdvisoryRuleSource": {
+      "additionalProperties": false,
+      "description": "Immutable advisory decision-table provenance.",
+      "properties": {
+        "config_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "version",
+        "config_hash"
+      ],
+      "title": "AdvisoryRuleSource",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Operational severity classification.",
+      "enum": [
+        "info",
+        "watch",
+        "warning",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Reviewed maintenance advisory linked to fault evidence.",
+  "properties": {
+    "action": {
+      "title": "Action",
+      "type": "string"
+    },
+    "advisory_id": {
+      "format": "uuid",
+      "title": "Advisory Id",
+      "type": "string"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "inspection": {
+      "title": "Inspection",
+      "type": "string"
+    },
+    "recommendation": {
+      "title": "Recommendation",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/AdvisoryRuleSource"
+    },
+    "urgency": {
+      "$ref": "#/$defs/Severity"
+    }
+  },
+  "required": [
+    "advisory_id",
+    "event_id",
+    "urgency",
+    "recommendation",
+    "inspection",
+    "action",
+    "source"
+  ],
+  "title": "Advisory",
+  "type": "object"
+}

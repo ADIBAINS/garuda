@@ -1,0 +1,69 @@
+{
+  "cases": [
+    {
+      "accounted": 360000,
+      "accounting_ratio": 1.0,
+      "duplicate": 0,
+      "fps_equivalent": 200,
+      "late_rejected": 0,
+      "passed": true,
+      "persisted": 360000,
+      "processed_frames_per_wall_second": 207.68,
+      "produced": 360000,
+      "quarantined": 0,
+      "received": 360000,
+      "silent_drops": 0,
+      "simulated_seconds": 1800.0,
+      "source_order_preserved": true,
+      "thresholds": {
+        "accounting_ratio_min": 0.999,
+        "silent_drops_max": 0
+      },
+      "valid": 360000,
+      "wall_seconds": 1733.440218
+    },
+    {
+      "accounted": 10000,
+      "accounting_ratio": 1.0,
+      "duplicate": 0,
+      "fps_equivalent": 1000,
+      "late_rejected": 0,
+      "passed": true,
+      "persisted": 10000,
+      "processed_frames_per_wall_second": 213.16,
+      "produced": 10000,
+      "quarantined": 0,
+      "received": 10000,
+      "silent_drops": 0,
+      "simulated_seconds": 10.0,
+      "source_order_preserved": true,
+      "thresholds": {
+        "accounting_ratio_min": 0.999,
+        "silent_drops_max": 0
+      },
+      "valid": 10000,
+      "wall_seconds": 46.913153
+    }
+  ],
+  "claim_boundary": "synthetic simulation-calibrated evidence; no certification or real-engine claim",
+  "kind": "load",
+  "passed": true,
+  "replay": {
+    "ordering_preserved": true,
+    "passed": true,
+    "samples_per_second": 272583.265,
+    "shared_decoder": "garuda_can_gateway.decode (same ProcessingPipeline decode boundary)",
+    "stored_samples": 50000,
+    "threshold_samples_per_second": 2000,
+    "wall_seconds": 0.18343
+  },
+  "resources": {
+    "process_cpu_seconds": 1772.033545,
+    "process_max_rss_kib": 166700,
+    "validation_disk_bytes_delta": 0
+  },
+  "schema_version": "1.0.0",
+  "simulation_calibrated": true,
+  "synthetic": true,
+  "unthrottled": true
+}

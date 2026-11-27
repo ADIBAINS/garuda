@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "description": "Immutable advisory decision-table provenance.",
+  "properties": {
+    "config_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "rule_id",
+    "version",
+    "config_hash"
+  ],
+  "title": "AdvisoryRuleSource",
+  "type": "object"
+}

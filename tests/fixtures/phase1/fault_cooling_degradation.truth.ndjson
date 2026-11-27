@@ -1,0 +1,4 @@
+{"faults":{"cooling_degradation":0.0},"mission_id":"f9513b51-c879-5524-88e6-71e963d0d966","mission_time_us":0,"profile":"endurance"}
+{"faults":{"cooling_degradation":0.15},"mission_id":"f9513b51-c879-5524-88e6-71e963d0d966","mission_time_us":50000,"profile":"endurance"}
+{"faults":{"cooling_degradation":0.3},"mission_id":"f9513b51-c879-5524-88e6-71e963d0d966","mission_time_us":100000,"profile":"endurance"}
+{"faults":{"cooling_degradation":0.44999999999999996},"mission_id":"f9513b51-c879-5524-88e6-71e963d0d966","mission_time_us":150000,"profile":"endurance"}

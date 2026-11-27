@@ -1,0 +1,14 @@
+[project]
+name = "garuda-replay"
+version = "0.4.0"
+description = "Deterministic Garuda replay orchestration"
+requires-python = ">=3.12,<3.13"
+dependencies = ["garuda-contracts", "garuda-can-gateway"]
+
+[tool.uv.sources]
+garuda-contracts = { workspace = true }
+garuda-can-gateway = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

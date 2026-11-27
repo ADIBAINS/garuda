@@ -1,0 +1,60 @@
+{
+  "claim_boundary": "synthetic simulation-calibrated evidence; no certification or real-engine claim",
+  "fallback_capture": "tests/fixtures/phase1/healthy_endurance.gcap",
+  "kind": "demo",
+  "passed": true,
+  "schema_version": "1.0.0",
+  "simulation_calibrated": true,
+  "step_count": 8,
+  "steps": [
+    {
+      "name": "offline startup/preflight/traceability/status",
+      "portable_evidence": "scripts/preflight.py, docs/requirements-traceability.md, API health",
+      "status": "portable",
+      "step": 1
+    },
+    {
+      "name": "healthy endurance over vcan0",
+      "portable_evidence": "tests/fixtures/phase1/healthy_endurance.gcap",
+      "status": "captured-frame fallback; vcan0 unavailable",
+      "step": 2
+    },
+    {
+      "name": "hot/high-altitude cooling degradation with early warning/RUL/advisory",
+      "portable_evidence": "fault_cooling_degradation.gcap plus analytics contracts",
+      "status": "partial; lead time and RUL unmeasured",
+      "step": 3
+    },
+    {
+      "name": "CHT sensor drift classified as sensor/data quality rather than overheating",
+      "portable_evidence": "test_isolated_cht_drift_distinguished_from_cooling",
+      "status": "verified portable",
+      "step": 4
+    },
+    {
+      "name": "rapid-throttle misfire/injector evidence and ranked diagnosis",
+      "portable_evidence": "profile_rapid_throttle.gcap, fault_misfire.gcap, fault_injector_abnormality.gcap",
+      "status": "fixtures verified; browser display unavailable",
+      "step": 5
+    },
+    {
+      "name": "deterministic 10x replay and report export",
+      "portable_evidence": "ReplayOrchestrator and ReportStore tests",
+      "status": "verified portable",
+      "step": 6
+    },
+    {
+      "name": "logical ML outage, rule-only monitoring, unavailable RUL, and recovery",
+      "portable_evidence": "validation/results/resilience.json",
+      "status": "verified logical time",
+      "step": 7
+    },
+    {
+      "name": "validation results, limitations, and future roadmap",
+      "portable_evidence": "validation/results, docs/known-limitations.md, docs/deployment-roadmap.md",
+      "status": "available",
+      "step": 8
+    }
+  ],
+  "synthetic": true
+}

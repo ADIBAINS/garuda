@@ -1,0 +1,344 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "Human-readable signal evidence for diagnosis.",
+      "properties": {
+        "confidence": {
+          "description": "Evidence confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "direction": {
+          "description": "Evidence direction.",
+          "pattern": "^(high|low|rising|falling|inconsistent)$",
+          "title": "Direction",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Expected value.",
+          "title": "Expected"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Measured value.",
+          "title": "Measured"
+        },
+        "residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residual value.",
+          "title": "Residual"
+        },
+        "signal": {
+          "description": "Contributing signal.",
+          "title": "Signal",
+          "type": "string"
+        },
+        "source": {
+          "description": "Rule, physics, or model evidence source.",
+          "title": "Source",
+          "type": "string"
+        },
+        "trend": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Trend value.",
+          "title": "Trend"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Canonical SI unit."
+        }
+      },
+      "required": [
+        "signal",
+        "direction",
+        "unit",
+        "confidence",
+        "source"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "FaultFamily": {
+      "description": "Exactly seven public synthetic fault families.",
+      "enum": [
+        "misfire",
+        "injector_abnormality",
+        "cooling_degradation",
+        "lubrication_issue",
+        "sensor_failure",
+        "combustion_instability",
+        "abnormal_vibration"
+      ],
+      "title": "FaultFamily",
+      "type": "string"
+    },
+    "Lifecycle": {
+      "description": "Fault-event lifecycle state.",
+      "enum": [
+        "normal",
+        "watch",
+        "warning",
+        "critical",
+        "recovering",
+        "resolved"
+      ],
+      "title": "Lifecycle",
+      "type": "string"
+    },
+    "RankedDiagnosis": {
+      "additionalProperties": false,
+      "description": "One ranked diagnostic candidate.",
+      "properties": {
+        "evidence": {
+          "description": "Top evidence signals.",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "family": {
+          "$ref": "#/$defs/FaultFamily",
+          "description": "Candidate fault family."
+        },
+        "probability": {
+          "description": "Calibrated synthetic probability.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Probability",
+          "type": "number"
+        },
+        "rank": {
+          "description": "One-based rank.",
+          "maximum": 7,
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "family",
+        "probability",
+        "rank",
+        "evidence"
+      ],
+      "title": "RankedDiagnosis",
+      "type": "object"
+    },
+    "RecordMetadata": {
+      "additionalProperties": false,
+      "description": "Version and provenance metadata present at public boundaries.",
+      "properties": {
+        "config_version": {
+          "description": "Configuration version.",
+          "title": "Config Version",
+          "type": "string"
+        },
+        "ingest_timestamp": {
+          "description": "UTC-aware ingest timestamp.",
+          "format": "date-time",
+          "title": "Ingest Timestamp",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model version when applicable.",
+          "title": "Model Version"
+        },
+        "schema_version": {
+          "description": "Contract schema version.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Monotonic source sequence.",
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceKind",
+          "description": "Record origin."
+        },
+        "source_timestamp": {
+          "description": "UTC-aware source timestamp.",
+          "format": "date-time",
+          "title": "Source Timestamp",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": true,
+          "description": "Whether this record contains synthetic data.",
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_timestamp",
+        "ingest_timestamp",
+        "sequence",
+        "config_version",
+        "source"
+      ],
+      "title": "RecordMetadata",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Operational severity classification.",
+      "enum": [
+        "info",
+        "watch",
+        "warning",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SourceKind": {
+      "description": "Origin of a public record.",
+      "enum": [
+        "simulator",
+        "live_can",
+        "replay",
+        "rule",
+        "model"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "Unit": {
+      "description": "Supported canonical SI unit symbols.",
+      "enum": [
+        "1",
+        "rpm",
+        "K",
+        "Pa",
+        "kg/s",
+        "m/s²",
+        "V",
+        "A",
+        "m",
+        "s",
+        "rad"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Detected synthetic fault lifecycle event.",
+  "properties": {
+    "acknowledged": {
+      "default": false,
+      "title": "Acknowledged",
+      "type": "boolean"
+    },
+    "detected_us": {
+      "minimum": 0,
+      "title": "Detected Us",
+      "type": "integer"
+    },
+    "diagnoses": {
+      "items": {
+        "$ref": "#/$defs/RankedDiagnosis"
+      },
+      "maxItems": 7,
+      "title": "Diagnoses",
+      "type": "array"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "family": {
+      "$ref": "#/$defs/FaultFamily"
+    },
+    "lifecycle": {
+      "$ref": "#/$defs/Lifecycle"
+    },
+    "metadata": {
+      "$ref": "#/$defs/RecordMetadata"
+    },
+    "mission_id": {
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "onset_us": {
+      "minimum": 0,
+      "title": "Onset Us",
+      "type": "integer"
+    },
+    "probability": {
+      "description": "Probability from zero to one.",
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Probability",
+      "type": "number"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    }
+  },
+  "required": [
+    "event_id",
+    "mission_id",
+    "family",
+    "severity",
+    "probability",
+    "lifecycle",
+    "onset_us",
+    "detected_us",
+    "diagnoses",
+    "metadata"
+  ],
+  "title": "FaultEvent",
+  "type": "object"
+}

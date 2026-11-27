@@ -1,0 +1,4 @@
+{"faults":{"lubrication_issue":0.0},"mission_id":"335d6251-279d-521e-9edd-6381d9f73e96","mission_time_us":0,"profile":"endurance"}
+{"faults":{"lubrication_issue":0.15},"mission_id":"335d6251-279d-521e-9edd-6381d9f73e96","mission_time_us":50000,"profile":"endurance"}
+{"faults":{"lubrication_issue":0.3},"mission_id":"335d6251-279d-521e-9edd-6381d9f73e96","mission_time_us":100000,"profile":"endurance"}
+{"faults":{"lubrication_issue":0.44999999999999996},"mission_id":"335d6251-279d-521e-9edd-6381d9f73e96","mission_time_us":150000,"profile":"endurance"}

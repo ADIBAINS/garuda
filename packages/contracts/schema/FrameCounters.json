@@ -1,0 +1,74 @@
+{
+  "additionalProperties": false,
+  "description": "Auditable end-to-end frame counters.",
+  "properties": {
+    "duplicate": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Duplicate",
+      "type": "integer"
+    },
+    "late": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Late",
+      "type": "integer"
+    },
+    "persisted": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Persisted",
+      "type": "integer"
+    },
+    "produced": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Produced",
+      "type": "integer"
+    },
+    "quarantined": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Quarantined",
+      "type": "integer"
+    },
+    "received": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Received",
+      "type": "integer"
+    },
+    "reordered": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Reordered",
+      "type": "integer"
+    },
+    "replayed": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Replayed",
+      "type": "integer"
+    },
+    "stream_failed": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Stream Failed",
+      "type": "integer"
+    },
+    "streamed": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Streamed",
+      "type": "integer"
+    },
+    "valid": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Valid",
+      "type": "integer"
+    }
+  },
+  "title": "FrameCounters",
+  "type": "object"
+}

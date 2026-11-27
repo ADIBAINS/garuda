@@ -1,0 +1,1 @@
+"""Typed WebSocket boundary package."""

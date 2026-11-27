@@ -1,0 +1,16 @@
+schema_version: "1.0.0"
+disclaimer: synthetic limits for demonstrator only
+channels:
+  rpm: {pre_high: 2750, hard_high: 3000, unit: rpm}
+  cht_1: &cht {pre_high: 500, hard_high: 540, unit: K}
+  cht_2: *cht
+  cht_3: *cht
+  cht_4: *cht
+  egt_1: &egt {pre_high: 1150, hard_high: 1250, unit: K}
+  egt_2: *egt
+  egt_3: *egt
+  egt_4: *egt
+  oil_pressure: {pre_low: 180000, hard_low: 100000, unit: Pa}
+  oil_temperature: {pre_high: 410, hard_high: 430, unit: K}
+  battery_voltage: {pre_low: 11.5, hard_low: 10.5, unit: V}
+  vibration_rms: {pre_high: 18, hard_high: 30, unit: m/s²}

@@ -1,0 +1,29 @@
+{
+  "alert_latency_after_required_window_ms": null,
+  "alert_latency_reason": "no held-out long-trajectory event fixture with required-window timestamps",
+  "browser_proxy_socketcan_latency_ms": null,
+  "browser_proxy_socketcan_reason": "requires running loopback stack, vcan0 and Playwright browser tooling; unavailable on this host",
+  "claim_boundary": "synthetic simulation-calibrated evidence; no certification or real-engine claim",
+  "dashboard_refresh_hz": null,
+  "kind": "latency",
+  "measured_in_process_api": {
+    "iterations": 100,
+    "mean_ms": 0.2686,
+    "p95_ms": 0.3054,
+    "p99_ms": 0.49,
+    "passed": true,
+    "portable_threshold_p95_ms": 500,
+    "portable_threshold_p99_ms": 1000,
+    "scope": "in-process FastAPI ASGI request/response; excludes lifespan, network, SocketCAN, proxy and browser rendering"
+  },
+  "passed": true,
+  "resources": {
+    "process_cpu_seconds": 0.042611,
+    "process_max_rss_kib": 158336,
+    "validation_disk_bytes_delta": 0
+  },
+  "schema_version": "1.0.0",
+  "simulation_calibrated": true,
+  "synthetic": true,
+  "ui_freeze_over_one_second": null
+}

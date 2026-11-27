@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "CircuitState": {
+      "description": "External dependency circuit state.",
+      "enum": [
+        "closed",
+        "open",
+        "recovering"
+      ],
+      "title": "CircuitState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Canonical spool/circuit/reconciliation resource status.",
+  "properties": {
+    "backlog_batches": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Backlog Batches",
+      "type": "integer"
+    },
+    "circuit": {
+      "$ref": "#/$defs/CircuitState",
+      "default": "closed"
+    },
+    "database_available": {
+      "default": true,
+      "title": "Database Available",
+      "type": "boolean"
+    },
+    "drained_batches": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Drained Batches",
+      "type": "integer"
+    },
+    "failed_writes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Failed Writes",
+      "type": "integer"
+    },
+    "input_paused": {
+      "default": false,
+      "title": "Input Paused",
+      "type": "boolean"
+    },
+    "last_error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Error"
+    },
+    "reconciled": {
+      "default": true,
+      "title": "Reconciled",
+      "type": "boolean"
+    },
+    "spool_bytes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Spool Bytes",
+      "type": "integer"
+    },
+    "spool_cap_bytes": {
+      "default": 2147483648,
+      "exclusiveMinimum": 0,
+      "title": "Spool Cap Bytes",
+      "type": "integer"
+    },
+    "spool_warning": {
+      "default": false,
+      "title": "Spool Warning",
+      "type": "boolean"
+    },
+    "spooled_batches": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Spooled Batches",
+      "type": "integer"
+    },
+    "stream_backlog": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Stream Backlog",
+      "type": "integer"
+    }
+  },
+  "title": "PersistenceStatus",
+  "type": "object"
+}

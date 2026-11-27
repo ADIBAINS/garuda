@@ -1,0 +1,3 @@
+schema_version: "1.0.0"
+evidence_weights: {residual_severity: 0.35, anomaly_persistence: 0.25, fault_probability: 0.25, trend_severity: 0.15}
+subsystems: [combustion, cooling, lubrication, fuel_injection, vibration, electrical, sensor_data_quality]

@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "description": "Demo-only logical ML outage control.",
+  "properties": {
+    "outage": {
+      "title": "Outage",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outage"
+  ],
+  "title": "ModelCircuitControl",
+  "type": "object"
+}

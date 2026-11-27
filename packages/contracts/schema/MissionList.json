@@ -1,0 +1,229 @@
+{
+  "$defs": {
+    "Mission": {
+      "additionalProperties": false,
+      "description": "Persisted mission metadata.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/MissionConfig",
+          "description": "Mission inputs."
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "description": "Timezone-aware UTC timestamp.",
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC end time.",
+          "title": "Ended At"
+        },
+        "metadata": {
+          "$ref": "#/$defs/RecordMetadata",
+          "description": "Record provenance."
+        },
+        "mission_id": {
+          "description": "Deterministic UUIDv5 mission identifier.",
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "operator_notes": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional operator notes.",
+          "title": "Operator Notes"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "description": "Timezone-aware UTC timestamp.",
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC start time.",
+          "title": "Started At"
+        }
+      },
+      "required": [
+        "mission_id",
+        "metadata",
+        "config"
+      ],
+      "title": "Mission",
+      "type": "object"
+    },
+    "MissionConfig": {
+      "additionalProperties": false,
+      "description": "Versioned deterministic mission input.",
+      "properties": {
+        "duration_us": {
+          "description": "Mission duration in microseconds.",
+          "exclusiveMinimum": 0,
+          "title": "Duration Us",
+          "type": "integer"
+        },
+        "engine_config_version": {
+          "description": "Engine configuration version.",
+          "title": "Engine Config Version",
+          "type": "string"
+        },
+        "fault_schedule_version": {
+          "description": "Fault schedule version.",
+          "title": "Fault Schedule Version",
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/MissionProfile",
+          "description": "Mission command profile."
+        },
+        "seed": {
+          "description": "Deterministic random seed.",
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "seed",
+        "duration_us",
+        "engine_config_version",
+        "fault_schedule_version"
+      ],
+      "title": "MissionConfig",
+      "type": "object"
+    },
+    "MissionProfile": {
+      "description": "Supported deterministic mission profile.",
+      "enum": [
+        "endurance",
+        "high_altitude",
+        "hot_weather",
+        "rapid_throttle"
+      ],
+      "title": "MissionProfile",
+      "type": "string"
+    },
+    "RecordMetadata": {
+      "additionalProperties": false,
+      "description": "Version and provenance metadata present at public boundaries.",
+      "properties": {
+        "config_version": {
+          "description": "Configuration version.",
+          "title": "Config Version",
+          "type": "string"
+        },
+        "ingest_timestamp": {
+          "description": "UTC-aware ingest timestamp.",
+          "format": "date-time",
+          "title": "Ingest Timestamp",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model version when applicable.",
+          "title": "Model Version"
+        },
+        "schema_version": {
+          "description": "Contract schema version.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Monotonic source sequence.",
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceKind",
+          "description": "Record origin."
+        },
+        "source_timestamp": {
+          "description": "UTC-aware source timestamp.",
+          "format": "date-time",
+          "title": "Source Timestamp",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": true,
+          "description": "Whether this record contains synthetic data.",
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_timestamp",
+        "ingest_timestamp",
+        "sequence",
+        "config_version",
+        "source"
+      ],
+      "title": "RecordMetadata",
+      "type": "object"
+    },
+    "SourceKind": {
+      "description": "Origin of a public record.",
+      "enum": [
+        "simulator",
+        "live_can",
+        "replay",
+        "rule",
+        "model"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Bounded mission list response.",
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/Mission"
+      },
+      "maxItems": 100,
+      "title": "Items",
+      "type": "array"
+    },
+    "total": {
+      "minimum": 0,
+      "title": "Total",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "items",
+    "total"
+  ],
+  "title": "MissionList",
+  "type": "object"
+}

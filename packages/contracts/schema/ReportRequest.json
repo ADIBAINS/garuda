@@ -1,0 +1,36 @@
+{
+  "$defs": {
+    "ReportFormat": {
+      "description": "Supported deterministic report format.",
+      "enum": [
+        "html",
+        "pdf"
+      ],
+      "title": "ReportFormat",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Request for a deterministic synthetic mission report.",
+  "properties": {
+    "formats": {
+      "items": {
+        "$ref": "#/$defs/ReportFormat"
+      },
+      "minItems": 1,
+      "title": "Formats",
+      "type": "array"
+    },
+    "mission_id": {
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mission_id",
+    "formats"
+  ],
+  "title": "ReportRequest",
+  "type": "object"
+}

@@ -1,0 +1,31 @@
+name: verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.9"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.15.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: pnpm
+      - run: uv sync --all-packages --dev --frozen
+      - run: pnpm install --frozen-lockfile
+      - run: make generate-types
+      - run: git diff --exit-code -- packages/contracts/schema apps/dashboard/src/types/generated
+      - run: make check-fixtures check-models
+      - run: uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run pytest
+      - run: pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build
+      - run: uv run alembic -c infra/db/alembic.ini upgrade head --sql > migration.sql
+      - run: docker compose -f infra/compose.yaml config --quiet
+      - run: uv run python scripts/validate_release.py

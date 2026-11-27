@@ -1,0 +1,16 @@
+[project]
+name = "garuda-reporting"
+version = "0.4.0"
+description = "Deterministic evidence-linked Garuda mission reports"
+requires-python = ">=3.12,<3.13"
+dependencies = ["garuda-contracts", "jinja2>=3.1"]
+
+[project.optional-dependencies]
+pdf = ["weasyprint>=62"]
+
+[tool.uv.sources]
+garuda-contracts = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "Immutable audit record acknowledging a detected event.",
+  "properties": {
+    "acknowledged_at": {
+      "description": "Timezone-aware UTC timestamp.",
+      "format": "date-time",
+      "title": "Acknowledged At",
+      "type": "string"
+    },
+    "actor": {
+      "minLength": 1,
+      "title": "Actor",
+      "type": "string"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Note"
+    }
+  },
+  "required": [
+    "event_id",
+    "acknowledged_at",
+    "actor"
+  ],
+  "title": "EventAcknowledgement",
+  "type": "object"
+}

@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+physics_step_us: 50000
+analysis_tick_us: 100000
+dashboard_tick_us: 200000
+default_duration_us: 1800000000
+profiles:
+  endurance: {description: stable cruise and modest environment changes}
+  high_altitude: {description: climb, altitude hold, and descent}
+  hot_weather: {description: elevated ambient temperature and constrained cooling}
+  rapid_throttle: {description: repeated deterministic ramps across safe range}

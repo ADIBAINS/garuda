@@ -1,0 +1,150 @@
+{
+  "$defs": {
+    "Quality": {
+      "description": "Telemetry quality classification.",
+      "enum": [
+        "good",
+        "estimated",
+        "stale",
+        "unavailable",
+        "invalid"
+      ],
+      "title": "Quality",
+      "type": "string"
+    },
+    "Unit": {
+      "description": "Supported canonical SI unit symbols.",
+      "enum": [
+        "1",
+        "rpm",
+        "K",
+        "Pa",
+        "kg/s",
+        "m/s²",
+        "V",
+        "A",
+        "m",
+        "s",
+        "rad"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Synchronized measured and expected channel state.",
+  "properties": {
+    "channel": {
+      "description": "Stable channel name.",
+      "title": "Channel",
+      "type": "string"
+    },
+    "confidence": {
+      "description": "State confidence.",
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "expected": {
+      "description": "Physics-expected value.",
+      "title": "Expected",
+      "type": "number"
+    },
+    "filtered": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Robust filtered estimate.",
+      "title": "Filtered"
+    },
+    "freshness_us": {
+      "description": "Age in microseconds.",
+      "minimum": 0,
+      "title": "Freshness Us",
+      "type": "integer"
+    },
+    "is_estimated": {
+      "description": "Whether filtered state relies on estimation.",
+      "title": "Is Estimated",
+      "type": "boolean"
+    },
+    "measured": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Original measurement.",
+      "title": "Measured"
+    },
+    "normalized_residual": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Residual divided by healthy scale.",
+      "title": "Normalized Residual"
+    },
+    "quality": {
+      "$ref": "#/$defs/Quality",
+      "description": "Current quality."
+    },
+    "residual": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Measured minus expected.",
+      "title": "Residual"
+    },
+    "trend": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Recent change rate in SI units per second.",
+      "title": "Trend"
+    },
+    "unit": {
+      "$ref": "#/$defs/Unit",
+      "description": "Canonical SI unit."
+    }
+  },
+  "required": [
+    "channel",
+    "unit",
+    "expected",
+    "freshness_us",
+    "quality",
+    "confidence",
+    "is_estimated"
+  ],
+  "title": "ChannelState",
+  "type": "object"
+}

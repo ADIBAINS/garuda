@@ -1,0 +1,4 @@
+{"faults":{"sensor_failure":0.0},"mission_id":"08493637-c939-5ee4-9c66-63d9e4117e8e","mission_time_us":0,"profile":"endurance"}
+{"faults":{"sensor_failure":0.15},"mission_id":"08493637-c939-5ee4-9c66-63d9e4117e8e","mission_time_us":50000,"profile":"endurance"}
+{"faults":{"sensor_failure":0.3},"mission_id":"08493637-c939-5ee4-9c66-63d9e4117e8e","mission_time_us":100000,"profile":"endurance"}
+{"faults":{"sensor_failure":0.44999999999999996},"mission_id":"08493637-c939-5ee4-9c66-63d9e4117e8e","mission_time_us":150000,"profile":"endurance"}

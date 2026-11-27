@@ -1,0 +1,1348 @@
+{
+  "$defs": {
+    "ChannelState": {
+      "additionalProperties": false,
+      "description": "Synchronized measured and expected channel state.",
+      "properties": {
+        "channel": {
+          "description": "Stable channel name.",
+          "title": "Channel",
+          "type": "string"
+        },
+        "confidence": {
+          "description": "State confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "expected": {
+          "description": "Physics-expected value.",
+          "title": "Expected",
+          "type": "number"
+        },
+        "filtered": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Robust filtered estimate.",
+          "title": "Filtered"
+        },
+        "freshness_us": {
+          "description": "Age in microseconds.",
+          "minimum": 0,
+          "title": "Freshness Us",
+          "type": "integer"
+        },
+        "is_estimated": {
+          "description": "Whether filtered state relies on estimation.",
+          "title": "Is Estimated",
+          "type": "boolean"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Original measurement.",
+          "title": "Measured"
+        },
+        "normalized_residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residual divided by healthy scale.",
+          "title": "Normalized Residual"
+        },
+        "quality": {
+          "$ref": "#/$defs/Quality",
+          "description": "Current quality."
+        },
+        "residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Measured minus expected.",
+          "title": "Residual"
+        },
+        "trend": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recent change rate in SI units per second.",
+          "title": "Trend"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Canonical SI unit."
+        }
+      },
+      "required": [
+        "channel",
+        "unit",
+        "expected",
+        "freshness_us",
+        "quality",
+        "confidence",
+        "is_estimated"
+      ],
+      "title": "ChannelState",
+      "type": "object"
+    },
+    "CircuitState": {
+      "description": "External dependency circuit state.",
+      "enum": [
+        "closed",
+        "open",
+        "recovering"
+      ],
+      "title": "CircuitState",
+      "type": "string"
+    },
+    "ComponentVersion": {
+      "additionalProperties": false,
+      "description": "Version and integrity metadata for one component.",
+      "properties": {
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "version"
+      ],
+      "title": "ComponentVersion",
+      "type": "object"
+    },
+    "DegradedMode": {
+      "additionalProperties": false,
+      "description": "Visible degraded operating state.",
+      "properties": {
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        },
+        "persistence_spooling": {
+          "default": false,
+          "title": "Persistence Spooling",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "rul_available": {
+          "default": true,
+          "title": "Rul Available",
+          "type": "boolean"
+        },
+        "rule_only": {
+          "default": false,
+          "title": "Rule Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "title": "DegradedMode",
+      "type": "object"
+    },
+    "EventPayload": {
+      "additionalProperties": false,
+      "description": "Fault-event stream payload.",
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/FaultEvent"
+        },
+        "type": {
+          "const": "event",
+          "default": "event",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "EventPayload",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "Human-readable signal evidence for diagnosis.",
+      "properties": {
+        "confidence": {
+          "description": "Evidence confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "direction": {
+          "description": "Evidence direction.",
+          "pattern": "^(high|low|rising|falling|inconsistent)$",
+          "title": "Direction",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Expected value.",
+          "title": "Expected"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Measured value.",
+          "title": "Measured"
+        },
+        "residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residual value.",
+          "title": "Residual"
+        },
+        "signal": {
+          "description": "Contributing signal.",
+          "title": "Signal",
+          "type": "string"
+        },
+        "source": {
+          "description": "Rule, physics, or model evidence source.",
+          "title": "Source",
+          "type": "string"
+        },
+        "trend": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Trend value.",
+          "title": "Trend"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Canonical SI unit."
+        }
+      },
+      "required": [
+        "signal",
+        "direction",
+        "unit",
+        "confidence",
+        "source"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "FaultEvent": {
+      "additionalProperties": false,
+      "description": "Detected synthetic fault lifecycle event.",
+      "properties": {
+        "acknowledged": {
+          "default": false,
+          "title": "Acknowledged",
+          "type": "boolean"
+        },
+        "detected_us": {
+          "minimum": 0,
+          "title": "Detected Us",
+          "type": "integer"
+        },
+        "diagnoses": {
+          "items": {
+            "$ref": "#/$defs/RankedDiagnosis"
+          },
+          "maxItems": 7,
+          "title": "Diagnoses",
+          "type": "array"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "family": {
+          "$ref": "#/$defs/FaultFamily"
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/Lifecycle"
+        },
+        "metadata": {
+          "$ref": "#/$defs/RecordMetadata"
+        },
+        "mission_id": {
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "onset_us": {
+          "minimum": 0,
+          "title": "Onset Us",
+          "type": "integer"
+        },
+        "probability": {
+          "description": "Probability from zero to one.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Probability",
+          "type": "number"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "event_id",
+        "mission_id",
+        "family",
+        "severity",
+        "probability",
+        "lifecycle",
+        "onset_us",
+        "detected_us",
+        "diagnoses",
+        "metadata"
+      ],
+      "title": "FaultEvent",
+      "type": "object"
+    },
+    "FaultFamily": {
+      "description": "Exactly seven public synthetic fault families.",
+      "enum": [
+        "misfire",
+        "injector_abnormality",
+        "cooling_degradation",
+        "lubrication_issue",
+        "sensor_failure",
+        "combustion_instability",
+        "abnormal_vibration"
+      ],
+      "title": "FaultFamily",
+      "type": "string"
+    },
+    "FrameCounters": {
+      "additionalProperties": false,
+      "description": "Auditable end-to-end frame counters.",
+      "properties": {
+        "duplicate": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Duplicate",
+          "type": "integer"
+        },
+        "late": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Late",
+          "type": "integer"
+        },
+        "persisted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Persisted",
+          "type": "integer"
+        },
+        "produced": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Produced",
+          "type": "integer"
+        },
+        "quarantined": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Quarantined",
+          "type": "integer"
+        },
+        "received": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Received",
+          "type": "integer"
+        },
+        "reordered": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Reordered",
+          "type": "integer"
+        },
+        "replayed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Replayed",
+          "type": "integer"
+        },
+        "stream_failed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stream Failed",
+          "type": "integer"
+        },
+        "streamed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Streamed",
+          "type": "integer"
+        },
+        "valid": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Valid",
+          "type": "integer"
+        }
+      },
+      "title": "FrameCounters",
+      "type": "object"
+    },
+    "HealthPayload": {
+      "additionalProperties": false,
+      "description": "Health stream payload.",
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/HealthSnapshot"
+        },
+        "type": {
+          "const": "health",
+          "default": "health",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "HealthPayload",
+      "type": "object"
+    },
+    "HealthSnapshot": {
+      "additionalProperties": false,
+      "description": "Exactly seven subsystem scores and conservative overall health.",
+      "properties": {
+        "combustion": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Combustion",
+          "type": "number"
+        },
+        "cooling": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Cooling",
+          "type": "number"
+        },
+        "electrical": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Electrical",
+          "type": "number"
+        },
+        "fuel_injection": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Fuel Injection",
+          "type": "number"
+        },
+        "lubrication": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Lubrication",
+          "type": "number"
+        },
+        "metadata": {
+          "$ref": "#/$defs/RecordMetadata",
+          "description": "Record provenance."
+        },
+        "mission_id": {
+          "description": "Owning mission.",
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "mission_time_us": {
+          "description": "Mission-relative analysis time.",
+          "minimum": 0,
+          "title": "Mission Time Us",
+          "type": "integer"
+        },
+        "overall": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Overall",
+          "type": "number"
+        },
+        "sensor_data_quality": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Sensor Data Quality",
+          "type": "number"
+        },
+        "vibration": {
+          "description": "Bounded score from zero to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Vibration",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mission_id",
+        "mission_time_us",
+        "combustion",
+        "cooling",
+        "lubrication",
+        "fuel_injection",
+        "vibration",
+        "electrical",
+        "sensor_data_quality",
+        "overall",
+        "metadata"
+      ],
+      "title": "HealthSnapshot",
+      "type": "object"
+    },
+    "Lifecycle": {
+      "description": "Fault-event lifecycle state.",
+      "enum": [
+        "normal",
+        "watch",
+        "warning",
+        "critical",
+        "recovering",
+        "resolved"
+      ],
+      "title": "Lifecycle",
+      "type": "string"
+    },
+    "PersistenceStatus": {
+      "additionalProperties": false,
+      "description": "Canonical spool/circuit/reconciliation resource status.",
+      "properties": {
+        "backlog_batches": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Backlog Batches",
+          "type": "integer"
+        },
+        "circuit": {
+          "$ref": "#/$defs/CircuitState",
+          "default": "closed"
+        },
+        "database_available": {
+          "default": true,
+          "title": "Database Available",
+          "type": "boolean"
+        },
+        "drained_batches": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Drained Batches",
+          "type": "integer"
+        },
+        "failed_writes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Failed Writes",
+          "type": "integer"
+        },
+        "input_paused": {
+          "default": false,
+          "title": "Input Paused",
+          "type": "boolean"
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Error"
+        },
+        "reconciled": {
+          "default": true,
+          "title": "Reconciled",
+          "type": "boolean"
+        },
+        "spool_bytes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Spool Bytes",
+          "type": "integer"
+        },
+        "spool_cap_bytes": {
+          "default": 2147483648,
+          "exclusiveMinimum": 0,
+          "title": "Spool Cap Bytes",
+          "type": "integer"
+        },
+        "spool_warning": {
+          "default": false,
+          "title": "Spool Warning",
+          "type": "boolean"
+        },
+        "spooled_batches": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Spooled Batches",
+          "type": "integer"
+        },
+        "stream_backlog": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stream Backlog",
+          "type": "integer"
+        }
+      },
+      "title": "PersistenceStatus",
+      "type": "object"
+    },
+    "Quality": {
+      "description": "Telemetry quality classification.",
+      "enum": [
+        "good",
+        "estimated",
+        "stale",
+        "unavailable",
+        "invalid"
+      ],
+      "title": "Quality",
+      "type": "string"
+    },
+    "RankedDiagnosis": {
+      "additionalProperties": false,
+      "description": "One ranked diagnostic candidate.",
+      "properties": {
+        "evidence": {
+          "description": "Top evidence signals.",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "family": {
+          "$ref": "#/$defs/FaultFamily",
+          "description": "Candidate fault family."
+        },
+        "probability": {
+          "description": "Calibrated synthetic probability.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Probability",
+          "type": "number"
+        },
+        "rank": {
+          "description": "One-based rank.",
+          "maximum": 7,
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "family",
+        "probability",
+        "rank",
+        "evidence"
+      ],
+      "title": "RankedDiagnosis",
+      "type": "object"
+    },
+    "RecordMetadata": {
+      "additionalProperties": false,
+      "description": "Version and provenance metadata present at public boundaries.",
+      "properties": {
+        "config_version": {
+          "description": "Configuration version.",
+          "title": "Config Version",
+          "type": "string"
+        },
+        "ingest_timestamp": {
+          "description": "UTC-aware ingest timestamp.",
+          "format": "date-time",
+          "title": "Ingest Timestamp",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model version when applicable.",
+          "title": "Model Version"
+        },
+        "schema_version": {
+          "description": "Contract schema version.",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "Monotonic source sequence.",
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceKind",
+          "description": "Record origin."
+        },
+        "source_timestamp": {
+          "description": "UTC-aware source timestamp.",
+          "format": "date-time",
+          "title": "Source Timestamp",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": true,
+          "description": "Whether this record contains synthetic data.",
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_timestamp",
+        "ingest_timestamp",
+        "sequence",
+        "config_version",
+        "source"
+      ],
+      "title": "RecordMetadata",
+      "type": "object"
+    },
+    "ReplayPayload": {
+      "additionalProperties": false,
+      "description": "Replay-progress stream payload.",
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/ReplayProgress"
+        },
+        "type": {
+          "const": "replay",
+          "default": "replay",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "ReplayPayload",
+      "type": "object"
+    },
+    "ReplayProgress": {
+      "additionalProperties": false,
+      "description": "Current deterministic replay progress.",
+      "properties": {
+        "frames_replayed": {
+          "minimum": 0,
+          "title": "Frames Replayed",
+          "type": "integer"
+        },
+        "mission_id": {
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "mission_time_us": {
+          "minimum": 0,
+          "title": "Mission Time Us",
+          "type": "integer"
+        },
+        "replay_id": {
+          "format": "uuid",
+          "title": "Replay Id",
+          "type": "string"
+        },
+        "speed": {
+          "$ref": "#/$defs/ReplaySpeed"
+        },
+        "state": {
+          "$ref": "#/$defs/ReplayState"
+        },
+        "total_time_us": {
+          "exclusiveMinimum": 0,
+          "title": "Total Time Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "replay_id",
+        "mission_id",
+        "mission_time_us",
+        "total_time_us",
+        "frames_replayed",
+        "speed",
+        "state"
+      ],
+      "title": "ReplayProgress",
+      "type": "object"
+    },
+    "ReplaySpeed": {
+      "description": "Canonical production replay speed multiplier.",
+      "enum": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "title": "ReplaySpeed",
+      "type": "integer"
+    },
+    "ReplayState": {
+      "description": "Replay lifecycle state.",
+      "enum": [
+        "created",
+        "running",
+        "paused",
+        "stopped",
+        "completed",
+        "failed"
+      ],
+      "title": "ReplayState",
+      "type": "string"
+    },
+    "ResyncRequired": {
+      "additionalProperties": false,
+      "description": "Typed instruction to fetch bounded REST history.",
+      "properties": {
+        "oldest_available_sequence": {
+          "minimum": 0,
+          "title": "Oldest Available Sequence",
+          "type": "integer"
+        },
+        "type": {
+          "const": "resync_required",
+          "default": "resync_required",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "oldest_available_sequence"
+      ],
+      "title": "ResyncRequired",
+      "type": "object"
+    },
+    "ServiceState": {
+      "description": "Service health state.",
+      "enum": [
+        "healthy",
+        "degraded",
+        "unavailable"
+      ],
+      "title": "ServiceState",
+      "type": "string"
+    },
+    "Severity": {
+      "description": "Operational severity classification.",
+      "enum": [
+        "info",
+        "watch",
+        "warning",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SourceKind": {
+      "description": "Origin of a public record.",
+      "enum": [
+        "simulator",
+        "live_can",
+        "replay",
+        "rule",
+        "model"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "SubsystemState": {
+      "additionalProperties": false,
+      "description": "Named subsystem state and confidence.",
+      "properties": {
+        "confidence": {
+          "description": "Subsystem confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "degraded": {
+          "description": "Whether subsystem state is degraded.",
+          "title": "Degraded",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Subsystem name.",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "confidence",
+        "degraded"
+      ],
+      "title": "SubsystemState",
+      "type": "object"
+    },
+    "SystemHealth": {
+      "additionalProperties": false,
+      "description": "Liveness and readiness response.",
+      "properties": {
+        "details": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Details",
+          "type": "object"
+        },
+        "ready": {
+          "title": "Ready",
+          "type": "boolean"
+        },
+        "service": {
+          "title": "Service",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/ServiceState"
+        },
+        "synthetic": {
+          "default": true,
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "service",
+        "state",
+        "ready"
+      ],
+      "title": "SystemHealth",
+      "type": "object"
+    },
+    "SystemPayload": {
+      "additionalProperties": false,
+      "description": "System-status stream payload.",
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/SystemStatus"
+        },
+        "type": {
+          "const": "system",
+          "default": "system",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "SystemPayload",
+      "type": "object"
+    },
+    "SystemStatus": {
+      "additionalProperties": false,
+      "description": "Consolidated versions, counters, resources, and degradation state.",
+      "properties": {
+        "counters": {
+          "$ref": "#/$defs/FrameCounters"
+        },
+        "degraded": {
+          "$ref": "#/$defs/DegradedMode"
+        },
+        "health": {
+          "$ref": "#/$defs/SystemHealth"
+        },
+        "persistence": {
+          "$ref": "#/$defs/PersistenceStatus"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/ComponentVersion"
+          },
+          "title": "Versions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "health",
+        "counters",
+        "versions",
+        "degraded"
+      ],
+      "title": "SystemStatus",
+      "type": "object"
+    },
+    "TelemetryPayload": {
+      "additionalProperties": false,
+      "description": "Telemetry stream payload.",
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/TelemetrySummary"
+        },
+        "type": {
+          "const": "telemetry",
+          "default": "telemetry",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "TelemetryPayload",
+      "type": "object"
+    },
+    "TelemetrySummary": {
+      "additionalProperties": false,
+      "description": "Bounded summary of recent channel telemetry.",
+      "properties": {
+        "channel": {
+          "description": "Stable channel name.",
+          "title": "Channel",
+          "type": "string"
+        },
+        "latest": {
+          "description": "Latest canonical value.",
+          "title": "Latest",
+          "type": "number"
+        },
+        "maximum": {
+          "description": "Window maximum.",
+          "title": "Maximum",
+          "type": "number"
+        },
+        "mean": {
+          "description": "Window arithmetic mean.",
+          "title": "Mean",
+          "type": "number"
+        },
+        "minimum": {
+          "description": "Window minimum.",
+          "title": "Minimum",
+          "type": "number"
+        },
+        "mission_id": {
+          "description": "Owning mission.",
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "samples": {
+          "description": "Samples represented.",
+          "minimum": 1,
+          "title": "Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mission_id",
+        "channel",
+        "latest",
+        "minimum",
+        "maximum",
+        "mean",
+        "samples"
+      ],
+      "title": "TelemetrySummary",
+      "type": "object"
+    },
+    "TwinConfidence": {
+      "additionalProperties": false,
+      "description": "Aggregate twin confidence detail.",
+      "properties": {
+        "available_channels": {
+          "description": "Available channel count.",
+          "minimum": 0,
+          "title": "Available Channels",
+          "type": "integer"
+        },
+        "overall": {
+          "description": "Overall confidence.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Overall",
+          "type": "number"
+        },
+        "total_channels": {
+          "description": "Configured channel count.",
+          "minimum": 1,
+          "title": "Total Channels",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "overall",
+        "available_channels",
+        "total_channels"
+      ],
+      "title": "TwinConfidence",
+      "type": "object"
+    },
+    "TwinPayload": {
+      "additionalProperties": false,
+      "description": "Twin stream payload.",
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/TwinSnapshot"
+        },
+        "type": {
+          "const": "twin",
+          "default": "twin",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "TwinPayload",
+      "type": "object"
+    },
+    "TwinSnapshot": {
+      "additionalProperties": false,
+      "description": "Twin state at one deterministic analysis tick.",
+      "properties": {
+        "channels": {
+          "description": "Channel states.",
+          "items": {
+            "$ref": "#/$defs/ChannelState"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/TwinConfidence",
+          "description": "Aggregate confidence."
+        },
+        "metadata": {
+          "$ref": "#/$defs/RecordMetadata",
+          "description": "Record provenance."
+        },
+        "mission_id": {
+          "description": "Owning mission.",
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "mission_time_us": {
+          "description": "Mission-relative analysis time.",
+          "minimum": 0,
+          "title": "Mission Time Us",
+          "type": "integer"
+        },
+        "subsystems": {
+          "description": "Subsystem states.",
+          "items": {
+            "$ref": "#/$defs/SubsystemState"
+          },
+          "title": "Subsystems",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mission_id",
+        "mission_time_us",
+        "channels",
+        "subsystems",
+        "confidence",
+        "metadata"
+      ],
+      "title": "TwinSnapshot",
+      "type": "object"
+    },
+    "Unit": {
+      "description": "Supported canonical SI unit symbols.",
+      "enum": [
+        "1",
+        "rpm",
+        "K",
+        "Pa",
+        "kg/s",
+        "m/s²",
+        "V",
+        "A",
+        "m",
+        "s",
+        "rad"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Monotonically sequence-numbered WebSocket message.",
+  "properties": {
+    "emitted_at": {
+      "description": "Timezone-aware UTC timestamp.",
+      "format": "date-time",
+      "title": "Emitted At",
+      "type": "string"
+    },
+    "mission_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mission Id"
+    },
+    "payload": {
+      "discriminator": {
+        "mapping": {
+          "event": "#/$defs/EventPayload",
+          "health": "#/$defs/HealthPayload",
+          "replay": "#/$defs/ReplayPayload",
+          "resync_required": "#/$defs/ResyncRequired",
+          "system": "#/$defs/SystemPayload",
+          "telemetry": "#/$defs/TelemetryPayload",
+          "twin": "#/$defs/TwinPayload"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TelemetryPayload"
+        },
+        {
+          "$ref": "#/$defs/TwinPayload"
+        },
+        {
+          "$ref": "#/$defs/HealthPayload"
+        },
+        {
+          "$ref": "#/$defs/EventPayload"
+        },
+        {
+          "$ref": "#/$defs/ReplayPayload"
+        },
+        {
+          "$ref": "#/$defs/SystemPayload"
+        },
+        {
+          "$ref": "#/$defs/ResyncRequired"
+        }
+      ],
+      "title": "Payload"
+    },
+    "stream_sequence": {
+      "minimum": 0,
+      "title": "Stream Sequence",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "stream_sequence",
+    "emitted_at",
+    "payload"
+  ],
+  "title": "StreamEnvelope",
+  "type": "object"
+}

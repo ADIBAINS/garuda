@@ -1,0 +1,33 @@
+{
+  "$defs": {
+    "ReplaySpeed": {
+      "description": "Canonical production replay speed multiplier.",
+      "enum": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "title": "ReplaySpeed",
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Create a replay for one owned mission.",
+  "properties": {
+    "mission_id": {
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "speed": {
+      "$ref": "#/$defs/ReplaySpeed",
+      "default": 1
+    }
+  },
+  "required": [
+    "mission_id"
+  ],
+  "title": "ReplayStart",
+  "type": "object"
+}

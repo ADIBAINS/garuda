@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "SourceKind": {
+      "description": "Origin of a public record.",
+      "enum": [
+        "simulator",
+        "live_can",
+        "replay",
+        "rule",
+        "model"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Version and provenance metadata present at public boundaries.",
+  "properties": {
+    "config_version": {
+      "description": "Configuration version.",
+      "title": "Config Version",
+      "type": "string"
+    },
+    "ingest_timestamp": {
+      "description": "UTC-aware ingest timestamp.",
+      "format": "date-time",
+      "title": "Ingest Timestamp",
+      "type": "string"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Model version when applicable.",
+      "title": "Model Version"
+    },
+    "schema_version": {
+      "description": "Contract schema version.",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sequence": {
+      "description": "Monotonic source sequence.",
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceKind",
+      "description": "Record origin."
+    },
+    "source_timestamp": {
+      "description": "UTC-aware source timestamp.",
+      "format": "date-time",
+      "title": "Source Timestamp",
+      "type": "string"
+    },
+    "synthetic": {
+      "default": true,
+      "description": "Whether this record contains synthetic data.",
+      "title": "Synthetic",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "source_timestamp",
+    "ingest_timestamp",
+    "sequence",
+    "config_version",
+    "source"
+  ],
+  "title": "RecordMetadata",
+  "type": "object"
+}

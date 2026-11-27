@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "Unit": {
+      "description": "Supported canonical SI unit symbols.",
+      "enum": [
+        "1",
+        "rpm",
+        "K",
+        "Pa",
+        "kg/s",
+        "m/s²",
+        "V",
+        "A",
+        "m",
+        "s",
+        "rad"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Metadata describing a measured channel.",
+  "properties": {
+    "expected_period_us": {
+      "description": "Expected sample period in microseconds.",
+      "exclusiveMinimum": 0,
+      "title": "Expected Period Us",
+      "type": "integer"
+    },
+    "maximum": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Expected inclusive maximum.",
+      "title": "Maximum"
+    },
+    "minimum": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Expected inclusive minimum.",
+      "title": "Minimum"
+    },
+    "name": {
+      "description": "Stable channel name.",
+      "title": "Name",
+      "type": "string"
+    },
+    "unit": {
+      "$ref": "#/$defs/Unit",
+      "description": "Canonical SI unit."
+    }
+  },
+  "required": [
+    "name",
+    "unit",
+    "expected_period_us"
+  ],
+  "title": "ChannelDescriptor",
+  "type": "object"
+}

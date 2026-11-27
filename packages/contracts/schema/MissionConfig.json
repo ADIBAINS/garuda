@@ -1,0 +1,54 @@
+{
+  "$defs": {
+    "MissionProfile": {
+      "description": "Supported deterministic mission profile.",
+      "enum": [
+        "endurance",
+        "high_altitude",
+        "hot_weather",
+        "rapid_throttle"
+      ],
+      "title": "MissionProfile",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Versioned deterministic mission input.",
+  "properties": {
+    "duration_us": {
+      "description": "Mission duration in microseconds.",
+      "exclusiveMinimum": 0,
+      "title": "Duration Us",
+      "type": "integer"
+    },
+    "engine_config_version": {
+      "description": "Engine configuration version.",
+      "title": "Engine Config Version",
+      "type": "string"
+    },
+    "fault_schedule_version": {
+      "description": "Fault schedule version.",
+      "title": "Fault Schedule Version",
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "#/$defs/MissionProfile",
+      "description": "Mission command profile."
+    },
+    "seed": {
+      "description": "Deterministic random seed.",
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "profile",
+    "seed",
+    "duration_us",
+    "engine_config_version",
+    "fault_schedule_version"
+  ],
+  "title": "MissionConfig",
+  "type": "object"
+}

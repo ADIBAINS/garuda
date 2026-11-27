@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "description": "Typed instruction to fetch bounded REST history.",
+  "properties": {
+    "oldest_available_sequence": {
+      "minimum": 0,
+      "title": "Oldest Available Sequence",
+      "type": "integer"
+    },
+    "type": {
+      "const": "resync_required",
+      "default": "resync_required",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "oldest_available_sequence"
+  ],
+  "title": "ResyncRequired",
+  "type": "object"
+}

@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "ReplayProgress": {
+      "additionalProperties": false,
+      "description": "Current deterministic replay progress.",
+      "properties": {
+        "frames_replayed": {
+          "minimum": 0,
+          "title": "Frames Replayed",
+          "type": "integer"
+        },
+        "mission_id": {
+          "format": "uuid",
+          "title": "Mission Id",
+          "type": "string"
+        },
+        "mission_time_us": {
+          "minimum": 0,
+          "title": "Mission Time Us",
+          "type": "integer"
+        },
+        "replay_id": {
+          "format": "uuid",
+          "title": "Replay Id",
+          "type": "string"
+        },
+        "speed": {
+          "$ref": "#/$defs/ReplaySpeed"
+        },
+        "state": {
+          "$ref": "#/$defs/ReplayState"
+        },
+        "total_time_us": {
+          "exclusiveMinimum": 0,
+          "title": "Total Time Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "replay_id",
+        "mission_id",
+        "mission_time_us",
+        "total_time_us",
+        "frames_replayed",
+        "speed",
+        "state"
+      ],
+      "title": "ReplayProgress",
+      "type": "object"
+    },
+    "ReplaySpeed": {
+      "description": "Canonical production replay speed multiplier.",
+      "enum": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "title": "ReplaySpeed",
+      "type": "integer"
+    },
+    "ReplayState": {
+      "description": "Replay lifecycle state.",
+      "enum": [
+        "created",
+        "running",
+        "paused",
+        "stopped",
+        "completed",
+        "failed"
+      ],
+      "title": "ReplayState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Replay-progress stream payload.",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/ReplayProgress"
+    },
+    "type": {
+      "const": "replay",
+      "default": "replay",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "title": "ReplayPayload",
+  "type": "object"
+}

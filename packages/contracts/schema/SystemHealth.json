@@ -1,0 +1,48 @@
+{
+  "$defs": {
+    "ServiceState": {
+      "description": "Service health state.",
+      "enum": [
+        "healthy",
+        "degraded",
+        "unavailable"
+      ],
+      "title": "ServiceState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Liveness and readiness response.",
+  "properties": {
+    "details": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Details",
+      "type": "object"
+    },
+    "ready": {
+      "title": "Ready",
+      "type": "boolean"
+    },
+    "service": {
+      "title": "Service",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/ServiceState"
+    },
+    "synthetic": {
+      "default": true,
+      "title": "Synthetic",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "service",
+    "state",
+    "ready"
+  ],
+  "title": "SystemHealth",
+  "type": "object"
+}

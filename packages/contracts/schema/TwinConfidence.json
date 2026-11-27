@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "description": "Aggregate twin confidence detail.",
+  "properties": {
+    "available_channels": {
+      "description": "Available channel count.",
+      "minimum": 0,
+      "title": "Available Channels",
+      "type": "integer"
+    },
+    "overall": {
+      "description": "Overall confidence.",
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Overall",
+      "type": "number"
+    },
+    "total_channels": {
+      "description": "Configured channel count.",
+      "minimum": 1,
+      "title": "Total Channels",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "overall",
+    "available_channels",
+    "total_channels"
+  ],
+  "title": "TwinConfidence",
+  "type": "object"
+}

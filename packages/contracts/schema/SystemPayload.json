@@ -1,0 +1,346 @@
+{
+  "$defs": {
+    "CircuitState": {
+      "description": "External dependency circuit state.",
+      "enum": [
+        "closed",
+        "open",
+        "recovering"
+      ],
+      "title": "CircuitState",
+      "type": "string"
+    },
+    "ComponentVersion": {
+      "additionalProperties": false,
+      "description": "Version and integrity metadata for one component.",
+      "properties": {
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "version"
+      ],
+      "title": "ComponentVersion",
+      "type": "object"
+    },
+    "DegradedMode": {
+      "additionalProperties": false,
+      "description": "Visible degraded operating state.",
+      "properties": {
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        },
+        "persistence_spooling": {
+          "default": false,
+          "title": "Persistence Spooling",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "rul_available": {
+          "default": true,
+          "title": "Rul Available",
+          "type": "boolean"
+        },
+        "rule_only": {
+          "default": false,
+          "title": "Rule Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "title": "DegradedMode",
+      "type": "object"
+    },
+    "FrameCounters": {
+      "additionalProperties": false,
+      "description": "Auditable end-to-end frame counters.",
+      "properties": {
+        "duplicate": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Duplicate",
+          "type": "integer"
+        },
+        "late": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Late",
+          "type": "integer"
+        },
+        "persisted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Persisted",
+          "type": "integer"
+        },
+        "produced": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Produced",
+          "type": "integer"
+        },
+        "quarantined": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Quarantined",
+          "type": "integer"
+        },
+        "received": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Received",
+          "type": "integer"
+        },
+        "reordered": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Reordered",
+          "type": "integer"
+        },
+        "replayed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Replayed",
+          "type": "integer"
+        },
+        "stream_failed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stream Failed",
+          "type": "integer"
+        },
+        "streamed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Streamed",
+          "type": "integer"
+        },
+        "valid": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Valid",
+          "type": "integer"
+        }
+      },
+      "title": "FrameCounters",
+      "type": "object"
+    },
+    "PersistenceStatus": {
+      "additionalProperties": false,
+      "description": "Canonical spool/circuit/reconciliation resource status.",
+      "properties": {
+        "backlog_batches": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Backlog Batches",
+          "type": "integer"
+        },
+        "circuit": {
+          "$ref": "#/$defs/CircuitState",
+          "default": "closed"
+        },
+        "database_available": {
+          "default": true,
+          "title": "Database Available",
+          "type": "boolean"
+        },
+        "drained_batches": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Drained Batches",
+          "type": "integer"
+        },
+        "failed_writes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Failed Writes",
+          "type": "integer"
+        },
+        "input_paused": {
+          "default": false,
+          "title": "Input Paused",
+          "type": "boolean"
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Error"
+        },
+        "reconciled": {
+          "default": true,
+          "title": "Reconciled",
+          "type": "boolean"
+        },
+        "spool_bytes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Spool Bytes",
+          "type": "integer"
+        },
+        "spool_cap_bytes": {
+          "default": 2147483648,
+          "exclusiveMinimum": 0,
+          "title": "Spool Cap Bytes",
+          "type": "integer"
+        },
+        "spool_warning": {
+          "default": false,
+          "title": "Spool Warning",
+          "type": "boolean"
+        },
+        "spooled_batches": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Spooled Batches",
+          "type": "integer"
+        },
+        "stream_backlog": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stream Backlog",
+          "type": "integer"
+        }
+      },
+      "title": "PersistenceStatus",
+      "type": "object"
+    },
+    "ServiceState": {
+      "description": "Service health state.",
+      "enum": [
+        "healthy",
+        "degraded",
+        "unavailable"
+      ],
+      "title": "ServiceState",
+      "type": "string"
+    },
+    "SystemHealth": {
+      "additionalProperties": false,
+      "description": "Liveness and readiness response.",
+      "properties": {
+        "details": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Details",
+          "type": "object"
+        },
+        "ready": {
+          "title": "Ready",
+          "type": "boolean"
+        },
+        "service": {
+          "title": "Service",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/ServiceState"
+        },
+        "synthetic": {
+          "default": true,
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "service",
+        "state",
+        "ready"
+      ],
+      "title": "SystemHealth",
+      "type": "object"
+    },
+    "SystemStatus": {
+      "additionalProperties": false,
+      "description": "Consolidated versions, counters, resources, and degradation state.",
+      "properties": {
+        "counters": {
+          "$ref": "#/$defs/FrameCounters"
+        },
+        "degraded": {
+          "$ref": "#/$defs/DegradedMode"
+        },
+        "health": {
+          "$ref": "#/$defs/SystemHealth"
+        },
+        "persistence": {
+          "$ref": "#/$defs/PersistenceStatus"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/ComponentVersion"
+          },
+          "title": "Versions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "health",
+        "counters",
+        "versions",
+        "degraded"
+      ],
+      "title": "SystemStatus",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "System-status stream payload.",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/SystemStatus"
+    },
+    "type": {
+      "const": "system",
+      "default": "system",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "title": "SystemPayload",
+  "type": "object"
+}

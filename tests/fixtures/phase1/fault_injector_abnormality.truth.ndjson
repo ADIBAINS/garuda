@@ -1,0 +1,4 @@
+{"faults":{"injector_abnormality":0.0},"mission_id":"b78f81e8-a934-5dd5-8780-31c48c3959bf","mission_time_us":0,"profile":"endurance"}
+{"faults":{"injector_abnormality":0.15},"mission_id":"b78f81e8-a934-5dd5-8780-31c48c3959bf","mission_time_us":50000,"profile":"endurance"}
+{"faults":{"injector_abnormality":0.3},"mission_id":"b78f81e8-a934-5dd5-8780-31c48c3959bf","mission_time_us":100000,"profile":"endurance"}
+{"faults":{"injector_abnormality":0.44999999999999996},"mission_id":"b78f81e8-a934-5dd5-8780-31c48c3959bf","mission_time_us":150000,"profile":"endurance"}

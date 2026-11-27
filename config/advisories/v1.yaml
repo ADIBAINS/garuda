@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+disclaimer: reviewed synthetic decision table; not approved maintenance data
+rules:
+  - {id: misfire-warning, family: misfire, minimum_severity: warning, evidence: egt, recommendation: Reduce synthetic load, inspection: Inspect simulated ignition and cylinder evidence, action: Continue only within demonstrator limits}
+  - {id: injector-warning, family: injector_abnormality, minimum_severity: warning, evidence: injection, recommendation: Stabilize synthetic operating point, inspection: Inspect simulated injector pulse and EGT balance, action: Schedule simulator inspection}
+  - {id: cooling-warning, family: cooling_degradation, minimum_severity: warning, evidence: cht, recommendation: Reduce synthetic thermal load, inspection: Inspect simulated cooling path and corroborating oil temperature, action: End mission if hard limit occurs}
+  - {id: lubrication-warning, family: lubrication_issue, minimum_severity: warning, evidence: oil, recommendation: Reduce synthetic load, inspection: Inspect simulated pressure and temperature evidence, action: End mission at hard pressure limit}
+  - {id: sensor-warning, family: sensor_failure, minimum_severity: watch, evidence: cht, recommendation: Cross-check the synthetic sensor, inspection: Inspect freshness, freeze and cross-signal consistency, action: Do not infer physical overheat from isolated drift}
+  - {id: combustion-warning, family: combustion_instability, minimum_severity: warning, evidence: egt, recommendation: Stabilize synthetic operating point, inspection: Inspect EGT variance and broadband vibration, action: Continue enhanced monitoring}
+  - {id: vibration-warning, family: abnormal_vibration, minimum_severity: warning, evidence: vibration, recommendation: Reduce synthetic engine speed, inspection: Inspect harmonic and bearing-like evidence, action: End mission at hard vibration limit}

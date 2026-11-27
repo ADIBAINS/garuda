@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "description": "Bounded summary of recent channel telemetry.",
+  "properties": {
+    "channel": {
+      "description": "Stable channel name.",
+      "title": "Channel",
+      "type": "string"
+    },
+    "latest": {
+      "description": "Latest canonical value.",
+      "title": "Latest",
+      "type": "number"
+    },
+    "maximum": {
+      "description": "Window maximum.",
+      "title": "Maximum",
+      "type": "number"
+    },
+    "mean": {
+      "description": "Window arithmetic mean.",
+      "title": "Mean",
+      "type": "number"
+    },
+    "minimum": {
+      "description": "Window minimum.",
+      "title": "Minimum",
+      "type": "number"
+    },
+    "mission_id": {
+      "description": "Owning mission.",
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "samples": {
+      "description": "Samples represented.",
+      "minimum": 1,
+      "title": "Samples",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "mission_id",
+    "channel",
+    "latest",
+    "minimum",
+    "maximum",
+    "mean",
+    "samples"
+  ],
+  "title": "TelemetrySummary",
+  "type": "object"
+}

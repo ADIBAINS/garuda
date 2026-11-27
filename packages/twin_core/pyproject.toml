@@ -1,0 +1,14 @@
+[project]
+name = "garuda-twin-core"
+version = "0.2.0"
+description = "Garuda simulator-isolated digital twin"
+requires-python = ">=3.12,<3.13"
+dependencies = ["garuda-contracts", "garuda-can-gateway"]
+
+[tool.uv.sources]
+garuda-contracts = { workspace = true }
+garuda-can-gateway = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

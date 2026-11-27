@@ -1,0 +1,54 @@
+schema_version: "1.0.0"
+protocol:
+  byte_order: big
+  can_fd: true
+  extended_frame: true
+  envelope_version: 1
+  envelope: "version:u8 quality:u8 mission_key:u32 mission_time_us:u64 sequence:u32 group:u8 count:u8"
+  checksum: crc32_ieee
+  reorder_window_us: 250000
+  sequence: "global uint32 per mission; reset to zero only on mission registration; RFC1982 half-range ordering"
+nominal_frames_per_second: 200
+load_frames_per_second: 1000
+groups:
+  - {name: core, can_id: 419364865, rate_hz: 50, channels: [rpm, throttle, load]}
+  - {name: cylinder_thermal, can_id: 419364866, rate_hz: 40, channels: [cht_1, egt_1, cht_2, egt_2, cht_3, egt_3, cht_4, egt_4]}
+  - {name: oil_fuel, can_id: 419364867, rate_hz: 25, channels: [oil_pressure, oil_temperature, fuel_flow]}
+  - {name: vibration, can_id: 419364868, rate_hz: 25, channels: [vibration_rms, vibration_order_1, vibration_order_2, vibration_broadband, vibration_bearing]}
+  - {name: injection, can_id: 419364869, rate_hz: 40, channels: [injection_timing_1, injection_pulse_width_1, injection_timing_2, injection_pulse_width_2, injection_timing_3, injection_pulse_width_3, injection_timing_4, injection_pulse_width_4]}
+  - {name: electrical, can_id: 419364870, rate_hz: 10, channels: [battery_voltage, alternator_current, alternator_voltage]}
+  - {name: environment, can_id: 419364871, rate_hz: 10, channels: [altitude, ambient_temperature, ambient_pressure]}
+channels:
+  rpm: {unit: rpm, scale: 0.1, minimum: 0, maximum: 4000}
+  throttle: {unit: "1", scale: 0.0001, minimum: 0, maximum: 1}
+  load: {unit: "1", scale: 0.0001, minimum: 0, maximum: 1.2}
+  cht_1: &temp {unit: K, scale: 0.01, minimum: 200, maximum: 700}
+  egt_1: &egt {unit: K, scale: 0.01, minimum: 200, maximum: 1400}
+  cht_2: *temp
+  egt_2: *egt
+  cht_3: *temp
+  egt_3: *egt
+  cht_4: *temp
+  egt_4: *egt
+  oil_pressure: {unit: Pa, scale: 10, minimum: 0, maximum: 1000000}
+  oil_temperature: *temp
+  fuel_flow: {unit: kg/s, scale: 0.00000001, minimum: 0, maximum: 0.1}
+  vibration_rms: &vib {unit: m/s², scale: 0.0001, minimum: 0, maximum: 200}
+  vibration_order_1: *vib
+  vibration_order_2: *vib
+  vibration_broadband: *vib
+  vibration_bearing: *vib
+  battery_voltage: &volt {unit: V, scale: 0.001, minimum: 0, maximum: 60}
+  alternator_current: {unit: A, scale: 0.001, minimum: -200, maximum: 300}
+  alternator_voltage: *volt
+  injection_timing_1: &timing {unit: rad, scale: 0.000001, minimum: -1, maximum: 1}
+  injection_pulse_width_1: &pulse {unit: s, scale: 0.0000001, minimum: 0, maximum: 0.1}
+  injection_timing_2: *timing
+  injection_pulse_width_2: *pulse
+  injection_timing_3: *timing
+  injection_pulse_width_3: *pulse
+  injection_timing_4: *timing
+  injection_pulse_width_4: *pulse
+  altitude: {unit: m, scale: 0.01, minimum: -500, maximum: 20000}
+  ambient_temperature: *temp
+  ambient_pressure: {unit: Pa, scale: 1, minimum: 5000, maximum: 120000}

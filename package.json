@@ -1,0 +1,16 @@
+{
+  "name": "garuda",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "build": "pnpm --filter @garuda/dashboard build",
+    "lint": "pnpm --filter @garuda/dashboard lint",
+    "typecheck": "pnpm --filter @garuda/dashboard typecheck",
+    "test": "pnpm --filter @garuda/dashboard test",
+    "generate:types": "node packages/contracts/generate_types.mjs"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.4"
+  }
+}

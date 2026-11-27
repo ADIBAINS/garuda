@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "ReplaySpeed": {
+      "description": "Canonical production replay speed multiplier.",
+      "enum": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "title": "ReplaySpeed",
+      "type": "integer"
+    },
+    "ReplayState": {
+      "description": "Replay lifecycle state.",
+      "enum": [
+        "created",
+        "running",
+        "paused",
+        "stopped",
+        "completed",
+        "failed"
+      ],
+      "title": "ReplayState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Replay provenance and state.",
+  "properties": {
+    "mission_id": {
+      "format": "uuid",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "replay_id": {
+      "format": "uuid",
+      "title": "Replay Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "persisted_or_capture",
+      "title": "Source",
+      "type": "string"
+    },
+    "speed": {
+      "$ref": "#/$defs/ReplaySpeed"
+    },
+    "state": {
+      "$ref": "#/$defs/ReplayState"
+    },
+    "synthetic": {
+      "default": true,
+      "title": "Synthetic",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "replay_id",
+    "mission_id",
+    "speed",
+    "state"
+  ],
+  "title": "ReplaySession",
+  "type": "object"
+}

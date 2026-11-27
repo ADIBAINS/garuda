@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "description": "Named subsystem state and confidence.",
+  "properties": {
+    "confidence": {
+      "description": "Subsystem confidence.",
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "degraded": {
+      "description": "Whether subsystem state is degraded.",
+      "title": "Degraded",
+      "type": "boolean"
+    },
+    "name": {
+      "description": "Subsystem name.",
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "confidence",
+    "degraded"
+  ],
+  "title": "SubsystemState",
+  "type": "object"
+}

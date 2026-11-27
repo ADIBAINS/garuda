@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "Auditable acknowledgement of an advisory.",
+  "properties": {
+    "acknowledged_at": {
+      "description": "Timezone-aware UTC timestamp.",
+      "format": "date-time",
+      "title": "Acknowledged At",
+      "type": "string"
+    },
+    "actor": {
+      "minLength": 1,
+      "title": "Actor",
+      "type": "string"
+    },
+    "advisory_id": {
+      "format": "uuid",
+      "title": "Advisory Id",
+      "type": "string"
+    },
+    "note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Note"
+    }
+  },
+  "required": [
+    "advisory_id",
+    "acknowledged_at",
+    "actor"
+  ],
+  "title": "AdvisoryAcknowledgement",
+  "type": "object"
+}

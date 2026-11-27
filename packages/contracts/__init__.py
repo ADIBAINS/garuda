@@ -1,0 +1,1 @@
+"""Contract generation tooling package."""

@@ -1,0 +1,36 @@
+[project]
+name = "garuda-api"
+version = "0.1.0"
+description = "Garuda FastAPI boundary"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "garuda-contracts",
+    "garuda-can-gateway",
+    "garuda-twin-core",
+    "garuda-analytics",
+    "garuda-advisories",
+    "garuda-replay",
+    "garuda-reporting",
+    "garuda-simulator",
+    "pydantic-settings>=2.7",
+    "uvicorn[standard]>=0.34",
+    "sqlalchemy[asyncio]>=2.0",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.14",
+    "aiosqlite>=0.21",
+]
+
+[tool.uv.sources]
+garuda-contracts = { workspace = true }
+garuda-can-gateway = { workspace = true }
+garuda-twin-core = { workspace = true }
+garuda-analytics = { workspace = true }
+garuda-advisories = { workspace = true }
+garuda-replay = { workspace = true }
+garuda-reporting = { workspace = true }
+garuda-simulator = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
