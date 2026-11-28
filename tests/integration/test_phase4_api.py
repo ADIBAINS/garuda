@@ -45,6 +45,20 @@ async def test_replay_report_persistence_and_ml_routes(portable_app: FastAPI, tm
             "/api/v1/replays", json={"mission_id": str(mission.mission_id), "speed": 3}
         )
         assert invalid.status_code == 422
+        empty = await client.post(
+            "/api/v1/replays", json={"mission_id": str(mission.mission_id), "speed": 10}
+        )
+        assert empty.status_code == 409
+        from garuda_can_gateway import MissionRegistry, default_catalog, encode
+
+        registry = MissionRegistry()
+        registry.register(mission.mission_id)
+        portable_app.state.runtime.raw_frames[mission.mission_id] = [
+            encode(
+                default_catalog(), registry, mission.mission_id, t, i, "core", (1000.0, 0.5, 0.6)
+            )
+            for i, t in enumerate((0, 1_000_000))
+        ]
         created = await client.post(
             "/api/v1/replays", json={"mission_id": str(mission.mission_id), "speed": 10}
         )

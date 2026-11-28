@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
@@ -85,6 +86,10 @@ class ReplayOrchestrator:
         self.progress_sink = progress_sink
         self.unthrottled = unthrottled
         self.clock = ReplayClock()
+        self.lock = asyncio.Lock()
+        self._ready = asyncio.Event()
+        self._ready.set()
+        self._revision = 0
         self.position = 0
         catalog = default_catalog()
         self._decoded = tuple(decode(catalog, registry, frame) for frame in self.frames)
@@ -92,76 +97,96 @@ class ReplayOrchestrator:
 
     async def run(self) -> ReplayProgress:
         """Run until paused, stopped, or complete using an injected production sleeper."""
-        if self.session.state in {ReplayState.CREATED, ReplayState.PAUSED}:
+        if self.session.state is ReplayState.CREATED:
             self.session = self.session.model_copy(update={"state": ReplayState.RUNNING})
-        previous = self.clock.mission_time_us
-        while self.position < len(self.frames) and self.session.state is ReplayState.RUNNING:
-            decoded = self._decoded[self.position]
-            delta_us = decoded.mission_time_us - previous
-            if not self.unthrottled and self.sleeper is not None and delta_us > 0:
-                await self.sleeper(delta_us / 1_000_000 / float(self.session.speed))
-            self.clock.set(decoded.mission_time_us)
-            await self.pipeline.process_frame(
-                self.frames[self.position], self.clock, SourceKind.REPLAY
-            )
-            self.position += 1
-            previous = decoded.mission_time_us
-            await self._emit()
-        if self.position == len(self.frames):
-            await self.pipeline.flush(self.clock, SourceKind.REPLAY)
-            self.session = self.session.model_copy(update={"state": ReplayState.COMPLETED})
-            await self._emit()
+        while True:
+            await self._ready.wait()
+            if self.session.state is not ReplayState.RUNNING:
+                break
+            revision = self._revision
+            if self.position < len(self.frames):
+                decoded = self._decoded[self.position]
+                delta_us = decoded.mission_time_us - self.clock.mission_time_us
+                if not self.unthrottled and self.sleeper is not None and delta_us > 0:
+                    await self.sleeper(delta_us / 1_000_000 / float(self.session.speed))
+            async with self.lock:
+                if revision != self._revision or self.session.state is not ReplayState.RUNNING:
+                    continue
+                if self.position == len(self.frames):
+                    await self.pipeline.flush(self.clock, SourceKind.REPLAY)
+                    self.session = self.session.model_copy(update={"state": ReplayState.COMPLETED})
+                    await self._emit()
+                    break
+                self.clock.set(decoded.mission_time_us)
+                await self.pipeline.process_frame(
+                    self.frames[self.position], self.clock, SourceKind.REPLAY
+                )
+                self.position += 1
+                await self._emit()
         return self.progress
 
     async def pause(self) -> ReplayProgress:
         """Pause only a running replay."""
-        if self.session.state is not ReplayState.RUNNING:
-            raise ValueError("only running replay can be paused")
-        self.session = self.session.model_copy(update={"state": ReplayState.PAUSED})
-        return await self._emit()
+        async with self.lock:
+            if self.session.state is not ReplayState.RUNNING:
+                raise ValueError("only running replay can be paused")
+            self.session = self.session.model_copy(update={"state": ReplayState.PAUSED})
+            self._revision += 1
+            self._ready.clear()
+            return await self._emit()
 
     async def resume(self) -> ReplayProgress:
         """Resume only a paused replay."""
-        if self.session.state is not ReplayState.PAUSED:
-            raise ValueError("only paused replay can be resumed")
-        self.session = self.session.model_copy(update={"state": ReplayState.RUNNING})
-        return await self._emit()
+        async with self.lock:
+            if self.session.state is not ReplayState.PAUSED:
+                raise ValueError("only paused replay can be resumed")
+            self.session = self.session.model_copy(update={"state": ReplayState.RUNNING})
+            self._revision += 1
+            self._ready.set()
+            return await self._emit()
 
     async def stop(self) -> ReplayProgress:
         """Stop a replay worker and publish its final position."""
-        if self.session.state not in {
-            ReplayState.CREATED,
-            ReplayState.RUNNING,
-            ReplayState.PAUSED,
-        }:
-            raise ValueError(f"cannot stop replay in {self.session.state}")
-        self.session = self.session.model_copy(update={"state": ReplayState.STOPPED})
-        return await self._emit()
+        async with self.lock:
+            if self.session.state not in {
+                ReplayState.CREATED,
+                ReplayState.RUNNING,
+                ReplayState.PAUSED,
+            }:
+                raise ValueError(f"cannot stop replay in {self.session.state}")
+            self.session = self.session.model_copy(update={"state": ReplayState.STOPPED})
+            self._revision += 1
+            self._ready.set()
+            return await self._emit()
 
     async def seek(self, mission_time_us: int) -> ReplayProgress:
         """Rebuild all deterministic pipeline state up to the requested time."""
-        if not 0 <= mission_time_us <= self.total_time_us:
-            raise ValueError("seek outside replay bounds")
-        prior_state = self.session.state
-        self.pipeline = self.pipeline_factory()
-        self.clock = ReplayClock(self.clock.epoch)
-        self.position = 0
-        while self.position < len(self.frames):
-            decoded = self._decoded[self.position]
-            if decoded.mission_time_us > mission_time_us:
-                break
-            self.clock.set(decoded.mission_time_us)
-            await self.pipeline.process_frame(
-                self.frames[self.position], self.clock, SourceKind.REPLAY
-            )
-            self.position += 1
-        await self.pipeline.flush(self.clock, SourceKind.REPLAY)
-        self.clock.set(mission_time_us)
-        self.session = self.session.model_copy(update={"state": prior_state})
-        return await self._emit()
+        async with self.lock:
+            if not 0 <= mission_time_us <= self.total_time_us:
+                raise ValueError("seek outside replay bounds")
+            prior_state = self.session.state
+            self.pipeline = self.pipeline_factory()
+            self.clock = ReplayClock(self.clock.epoch)
+            self.position = 0
+            while self.position < len(self.frames):
+                decoded = self._decoded[self.position]
+                if decoded.mission_time_us > mission_time_us:
+                    break
+                self.clock.set(decoded.mission_time_us)
+                await self.pipeline.process_frame(
+                    self.frames[self.position], self.clock, SourceKind.REPLAY
+                )
+                self.position += 1
+            await self.pipeline.flush(self.clock, SourceKind.REPLAY)
+            self.clock.set(mission_time_us)
+            self.session = self.session.model_copy(update={"state": prior_state})
+            self._revision += 1
+
+            return await self._emit()
 
     def set_speed(self, speed: ReplaySpeed) -> None:
         """Set one canonical replay speed."""
+        self._revision += 1
         self.session = self.session.model_copy(update={"speed": speed})
 
     @property

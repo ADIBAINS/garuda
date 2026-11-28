@@ -52,7 +52,7 @@ def upgrade() -> None:
         "ix_telemetry_mission_time", "telemetry_samples", ["mission_id", "mission_time_us"]
     )
     op.execute(
-        "SELECT create_hypertable('telemetry_samples', by_range('mission_time_us'), if_not_exists => TRUE)"
+        "SELECT create_hypertable('telemetry_samples', by_range('mission_time_us', 60000000::bigint), if_not_exists => TRUE)"
     )
     op.create_table(
         "quarantine_records",

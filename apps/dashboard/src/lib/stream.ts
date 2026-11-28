@@ -6,7 +6,7 @@ export function connectStream(lastSequence: number, onMessage: (message: StreamE
   const socket = new WebSocket(`${protocol}://${location.host}/api/v1/stream?last_sequence=${lastSequence}`);
   socket.addEventListener("open", () => onState(true));
   socket.addEventListener("close", () => onState(false));
-  socket.addEventListener("error", () => onState(false));
+  socket.addEventListener("error", () => socket.close());
   socket.addEventListener("message", (event: MessageEvent<string>) => onMessage(JSON.parse(event.data) as StreamEnvelope));
   return () => socket.close();
 }

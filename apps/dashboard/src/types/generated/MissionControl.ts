@@ -24,6 +24,7 @@ export type MissionProfile = "endurance" | "high_altitude" | "hot_weather" | "ra
  * Deterministic random seed.
  */
 export type Seed = number;
+export type Transport = "simulator" | "socketcan" | "capture";
 
 /**
  * Validated mission start or stop command.
@@ -34,6 +35,7 @@ export interface MissionControl {
    * Required configuration for start.
    */
   config?: MissionConfig | null;
+  transport?: Transport;
 }
 /**
  * Versioned deterministic mission input.

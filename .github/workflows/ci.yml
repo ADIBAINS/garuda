@@ -28,4 +28,5 @@ jobs:
       - run: pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build
       - run: uv run alembic -c infra/db/alembic.ini upgrade head --sql > migration.sql
       - run: docker compose -f infra/compose.yaml config --quiet
+      - run: uv run python scripts/validation/hologram.py --check-catalog
       - run: uv run python scripts/validate_release.py

@@ -84,3 +84,7 @@ validate-demo:
 
 validate-release:
 	uv run python scripts/validate_release.py --write
+
+.PHONY: validate-acceptance
+validate-acceptance:
+	uv run python scripts/validation/acceptance.py "$${GARUDA_ACCEPTANCE_OUTPUT:-validation/.scratch/acceptance}"

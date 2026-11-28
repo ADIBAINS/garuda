@@ -114,3 +114,27 @@ def test_load_mode_is_exactly_one_thousand_fps() -> None:
     config = SimulationConfig(MissionProfile.ENDURANCE, 5, 1_000_000)
     frames, _ = MissionRunner(catalog, config, load_mode=True).run()
     assert len(frames) == 1_000
+
+
+def test_socketcan_receive_keeps_garuda_crc_before_fd_padding() -> None:
+    """Linux rounds FD payloads to a wire DLC, so remove only the wire padding."""
+    from unittest.mock import Mock
+
+    from garuda_can_gateway import CaptureFile
+    from garuda_can_gateway.adapters import SocketCanAdapter
+
+    path = Path("tests/fixtures/phase1/healthy_endurance.gcap")
+    frame = next(raw for raw in CaptureFile.read(path) if len(raw.data) == 44)
+    message = Mock(
+        data=frame.data.ljust(48, b"\x00"),
+        arbitration_id=frame.can_id,
+        is_extended_id=True,
+        is_fd=True,
+    )
+    adapter = SocketCanAdapter.__new__(SocketCanAdapter)
+    adapter._bus = Mock()
+    adapter._bus.recv.return_value = message
+    assert adapter.receive_one(0) == frame
+    message.data = frame.data + b"\x01\x00\x00\x00"
+    received = adapter.receive_one(0)
+    assert received is not None and received.data == message.data

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from garuda_contracts.health import HealthSnapshot
 from garuda_contracts.telemetry import QuarantineRecord, TelemetrySample
 from garuda_contracts.twin import TwinSnapshot
 
-from garuda_api.persistence import SQLiteSpool
+from garuda_api.persistence.spool import SQLiteSpool
 
 
 class InputPausedError(RuntimeError):
@@ -40,7 +41,27 @@ class ResilientPersistence:
 
     def __init__(self, writer: Writer, spool: SQLiteSpool) -> None:
         self.writer, self.spool = writer, spool
-        self.state = PersistenceRecoveryState()
+        self.state = PersistenceRecoveryState(circuit_open=bool(spool.pending_count))
+        self._lock = asyncio.Lock()
+        self._space = asyncio.Event()
+        self._writers = asyncio.Lock()
+        self.input_paused = False
+
+    async def submit(self, key: str, payload: bytes) -> None:
+        """Retain a capacity-blocked write until recovery makes room."""
+        async with self._writers:
+            while True:
+                async with self._lock:
+                    try:
+                        await self._store(key, payload)
+                        return
+                    except InputPausedError:
+                        self.input_paused = True
+                        self._space.clear()
+                try:
+                    await self._space.wait()
+                finally:
+                    self.input_paused = False
 
     async def persist_frame(self, frame: DecodedFrame, samples: list[TelemetrySample]) -> None:
         await self._write(
@@ -67,6 +88,9 @@ class ResilientPersistence:
 
     async def _write(self, key: str, value: dict[str, Any]) -> None:
         payload = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+        await self._store(key, payload)
+
+    async def _store(self, key: str, payload: bytes) -> None:
         if not self.state.circuit_open:
             try:
                 await self.writer(key, payload)
@@ -88,6 +112,13 @@ class ResilientPersistence:
 
     async def recover(self, limit: int = 100) -> int:
         """Probe and drain in source order, deleting only acknowledged writes."""
+        async with self._lock:
+            drained = await self._drain(limit)
+            if drained or not self.state.circuit_open:
+                self._space.set()
+            return drained
+
+    async def _drain(self, limit: int) -> int:
         drained = 0
         for key, payload in self.spool.pending(limit):
             try:

@@ -19,16 +19,20 @@ export const getMissions = (signal?: AbortSignal): Promise<MissionList> => getJs
 /** Fetch current execution status for one mission. */
 export const getMissionStatus = (missionId: string, signal?: AbortSignal): Promise<MissionStatus> => getJson(`/missions/${encodeURIComponent(missionId)}/status`, signal);
 /** Start a deterministic synthetic mission. */
-export async function startMission(profile: MissionProfile, faultScheduleVersion: string): Promise<ControlResult> {
-  const response = await fetch(`${base}/missions/control`, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"start",config:{profile,seed:42,duration_us:180000000,engine_config_version:"baseline-v1",fault_schedule_version:faultScheduleVersion}})});
+export async function startMission(profile: MissionProfile, faultScheduleVersion: string, transport: "simulator" | "socketcan" = "simulator", seconds = 180, seed = 42): Promise<ControlResult> {
+  const response = await fetch(`${base}/missions/control`, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"start",transport,config:{profile,seed,duration_us:seconds * 1_000_000,engine_config_version:"baseline-v1",fault_schedule_version:faultScheduleVersion}})});
   if (!response.ok) throw new Error(`Mission start failed (${response.status})`);
-  return response.json() as Promise<ControlResult>;
+  const result = await response.json() as ControlResult;
+  if (!result.accepted) throw new Error(result.detail ?? "Mission control rejected");
+  return result;
 }
 /** Stop the currently running synthetic mission. */
 export async function stopMission(): Promise<ControlResult> {
   const response = await fetch(`${base}/missions/control`, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"stop"})});
   if (!response.ok) throw new Error(`Mission stop failed (${response.status})`);
-  return response.json() as Promise<ControlResult>;
+  const result = await response.json() as ControlResult;
+  if (!result.accepted) throw new Error(result.detail ?? "Mission control rejected");
+  return result;
 }
 /** Fetch runtime metadata. */
 export const getMetadata = (signal?: AbortSignal): Promise<RuntimeMetadata> => getJson("/metadata", signal);

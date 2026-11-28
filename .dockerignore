@@ -1,0 +1,13 @@
+.git
+.venv
+**/node_modules
+**/dist
+**/__pycache__
+*.sqlite*
+.env
+runtime
+validation/.scratch
+test-results
+.mypy_cache
+.ruff_cache
+.pytest_cache

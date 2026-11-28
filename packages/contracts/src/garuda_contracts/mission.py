@@ -1,6 +1,7 @@
 """Mission records and control contracts."""
 
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -41,6 +42,7 @@ class MissionControl(PublicModel):
     """Validated mission start or stop command."""
 
     action: str = Field(pattern="^(start|stop)$", description="Requested mission action.")
+    transport: Literal["simulator", "socketcan", "capture"] = "simulator"
     config: MissionConfig | None = Field(
         default=None, description="Required configuration for start."
     )

@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import (
     BigInteger,
@@ -24,6 +24,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import UUID as PgUUID
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -31,6 +32,28 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from garuda_api.persistence.spool import SQLiteSpool
+
+
+def _encode_value(value: Any) -> dict[str, str]:
+    if isinstance(value, datetime):
+        return {"utc": value.isoformat()}
+    if isinstance(value, UUID):
+        return {"uuid": str(value)}
+    if isinstance(value, bytes):
+        return {"hex": value.hex()}
+    raise TypeError(f"Unsupported database value {type(value)}")
+
+
+def _decode_value(value: dict[str, Any]) -> Any:
+    if value.keys() == {"utc"}:
+        return datetime.fromisoformat(value["utc"])
+    if value.keys() == {"uuid"}:
+        return UUID(value["uuid"])
+    if value.keys() == {"hex"}:
+        return bytes.fromhex(value["hex"])
+    return value
 
 
 class Base(DeclarativeBase):
@@ -259,10 +282,44 @@ class TelemetryRepository:
 class DatabaseRuntimeStore:
     """Durable runtime store used as the restart-safe dashboard source."""
 
-    def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
+    def __init__(self, factory: async_sessionmaker[AsyncSession], spool: SQLiteSpool) -> None:
+        from garuda_api.resilience import ResilientPersistence
+
         self._factory = factory
-        self._frame_rows: list[RawFrameRow] = []
-        self._telemetry_rows: list[TelemetryRow] = []
+        self.queue = ResilientPersistence(self._apply, spool)
+
+    async def recover(self) -> None:
+        """Probe the database even when the spool is empty before closing the circuit."""
+        try:
+            async with self._factory() as session:
+                await session.execute(select(1))
+        except SQLAlchemyError as exc:
+            self.queue.state.database_available = False
+            self.queue.state.circuit_open = True
+            self.queue.state.last_error = type(exc).__name__
+            return
+        await self.queue.recover(limit=500)
+
+    async def _submit(self, *operations: dict[str, Any]) -> None:
+        payload = json.dumps(operations, default=_encode_value, separators=(",", ":")).encode()
+        await self.queue.submit(str(uuid4()), payload)
+
+    async def _apply(self, key: str, payload: bytes) -> None:
+        async with self._factory.begin() as session:
+            for operation in json.loads(payload, object_hook=_decode_value):
+                table = Base.metadata.tables[operation["table"]]
+                statement = pg_insert(table).values(operation["rows"])
+                keys = operation.get("update_on")
+                if keys:
+                    statement = statement.on_conflict_do_update(
+                        index_elements=keys,
+                        set_={
+                            k: statement.excluded[k] for k in operation["rows"][0] if k not in keys
+                        },
+                    )
+                else:
+                    statement = statement.on_conflict_do_nothing()
+                await session.execute(statement)
 
     @staticmethod
     def _now() -> datetime:
@@ -411,6 +468,12 @@ class DatabaseRuntimeStore:
                     mission_time_us=0,
                 )
 
+        for mission_id, status in runtime.statuses.items():
+            if status.state is MissionState.RUNNING:
+                stopped = status.model_copy(update={"state": MissionState.STOPPED})
+                runtime.statuses[mission_id] = stopped
+                await self.save_mission(runtime.missions[mission_id], stopped)
+
         for raw_row in raw_rows:
             runtime.raw_frames.setdefault(raw_row.mission_id, []).append(
                 RawCanFrame(
@@ -462,11 +525,19 @@ class DatabaseRuntimeStore:
                 replay_id=replay_row.replay_id,
                 mission_id=replay_row.mission_id,
                 mission_time_us=replay_row.mission_time_us,
-                total_time_us=total,
+                total_time_us=max(1, total),
                 frames_replayed=replay_row.frames_replayed,
                 speed=ReplaySpeed(replay_row.speed),
                 state=ReplayState(replay_row.state),
             )
+            if replay_model.state in {ReplayState.RUNNING, ReplayState.PAUSED, ReplayState.CREATED}:
+                stopped_session = replay_model.model_copy(update={"state": ReplayState.STOPPED})
+                stopped_progress = runtime.replay_progress[replay_row.replay_id].model_copy(
+                    update={"state": ReplayState.STOPPED}
+                )
+                runtime.replays[replay_row.replay_id] = stopped_session
+                runtime.replay_progress[replay_row.replay_id] = stopped_progress
+                await self.persist_replay(stopped_session, stopped_progress)
         for report_row in reports:
             payload = json.loads(report_row.manifest_json)
             manifest_payload = payload.get("manifest", payload if "report_id" in payload else None)
@@ -520,94 +591,45 @@ class DatabaseRuntimeStore:
         )
 
     async def persist_frame(self, frame: Any, samples: list[Any]) -> None:
-        self._frame_rows.append(
-            RawFrameRow(
-                id=self._stable_id(f"frame:{frame.mission_id}:{frame.sequence}:{frame.raw.can_id}"),
-                mission_id=frame.mission_id,
-                mission_time_us=frame.mission_time_us,
-                sequence=frame.sequence,
-                can_id=frame.raw.can_id,
-                data=frame.raw.data,
-                ingest_timestamp=samples[0].metadata.ingest_timestamp if samples else self._now(),
-            )
+        raw = dict(
+            id=self._stable_id(f"frame:{frame.mission_id}:{frame.sequence}:{frame.raw.can_id}"),
+            mission_id=frame.mission_id,
+            mission_time_us=frame.mission_time_us,
+            sequence=frame.sequence,
+            can_id=frame.raw.can_id,
+            data=frame.raw.data,
+            ingest_timestamp=samples[0].metadata.ingest_timestamp if samples else self._now(),
         )
-        self._telemetry_rows.extend(
-            TelemetryRow(
-                mission_id=sample.mission_id,
-                mission_time_us=sample.mission_time_us,
-                sequence=sample.metadata.sequence,
-                can_id=sample.can_id,
-                channel=sample.channel,
-                value=sample.value,
-                unit=sample.unit,
-                ingest_timestamp=sample.metadata.ingest_timestamp,
-                payload_json=sample.model_dump_json(),
-            )
-            for sample in samples
-        )
-        if len(self._frame_rows) >= 250:
-            await self.flush()
-
-    async def flush(self) -> None:
-        if not self._frame_rows and not self._telemetry_rows:
-            return
-        frames, telemetry = self._frame_rows, self._telemetry_rows
-        self._frame_rows, self._telemetry_rows = [], []
-        async with self._factory.begin() as session:
-            if frames:
-                await session.execute(
-                    pg_insert(RawFrameRow)
-                    .values(
-                        [
-                            {
-                                "id": row.id,
-                                "mission_id": row.mission_id,
-                                "mission_time_us": row.mission_time_us,
-                                "sequence": row.sequence,
-                                "can_id": row.can_id,
-                                "data": row.data,
-                                "ingest_timestamp": row.ingest_timestamp,
-                            }
-                            for row in frames
-                        ]
-                    )
-                    .on_conflict_do_nothing(constraint="uq_raw_identity")
+        operations = [{"table": RawFrameRow.__tablename__, "rows": [raw]}]
+        if samples:
+            rows = [
+                dict(
+                    mission_id=s.mission_id,
+                    mission_time_us=s.mission_time_us,
+                    sequence=s.metadata.sequence,
+                    can_id=s.can_id,
+                    channel=s.channel,
+                    value=s.value,
+                    unit=s.unit,
+                    ingest_timestamp=s.metadata.ingest_timestamp,
+                    payload_json=s.model_dump_json(),
                 )
-            if telemetry:
-                await session.execute(
-                    pg_insert(TelemetryRow)
-                    .values(
-                        [
-                            {
-                                "mission_id": row.mission_id,
-                                "mission_time_us": row.mission_time_us,
-                                "sequence": row.sequence,
-                                "can_id": row.can_id,
-                                "channel": row.channel,
-                                "value": row.value,
-                                "unit": row.unit,
-                                "ingest_timestamp": row.ingest_timestamp,
-                                "payload_json": row.payload_json,
-                            }
-                            for row in telemetry
-                        ]
-                    )
-                    .on_conflict_do_nothing(constraint="uq_sample_identity")
-                )
+                for s in samples
+            ]
+            operations.append({"table": TelemetryRow.__tablename__, "rows": rows})
+        await self._submit(*operations)
 
     async def persist_quarantine(self, record: Any) -> None:
-        async with self._factory.begin() as session:
-            session.add(
-                QuarantineRow(
-                    id=self._stable_id(
-                        f"quarantine:{record.mission_id}:{record.reason}:{record.raw_hex}:{record.observed_at.isoformat()}"
-                    ),
-                    mission_id=record.mission_id,
-                    reason=record.reason,
-                    raw_data=bytes.fromhex(record.raw_hex),
-                    observed_at=record.observed_at,
-                )
-            )
+        row = dict(
+            id=self._stable_id(
+                f"quarantine:{record.mission_id}:{record.reason}:{record.raw_hex}:{record.observed_at.isoformat()}"
+            ),
+            mission_id=record.mission_id,
+            reason=record.reason,
+            raw_data=bytes.fromhex(record.raw_hex),
+            observed_at=record.observed_at,
+        )
+        await self._submit({"table": QuarantineRow.__tablename__, "rows": [row]})
 
     async def persist_snapshots(self, twin: Any, health: Any) -> None:
         await self._upsert_snapshot(TwinSnapshotRow, twin)
@@ -634,18 +656,14 @@ class DatabaseRuntimeStore:
         )
 
     async def persist_acknowledgement(self, ack: Any) -> None:
-        async with self._factory.begin() as session:
-            session.add(
-                AcknowledgementRow(
-                    id=self._stable_id(
-                        f"ack:{ack.event_id}:{ack.actor}:{ack.acknowledged_at.isoformat()}"
-                    ),
-                    event_id=str(ack.event_id),
-                    actor=ack.actor,
-                    note=ack.note,
-                    acknowledged_at=ack.acknowledged_at,
-                )
-            )
+        row = dict(
+            id=self._stable_id(f"ack:{ack.event_id}:{ack.actor}:{ack.acknowledged_at.isoformat()}"),
+            event_id=str(ack.event_id),
+            actor=ack.actor,
+            note=ack.note,
+            acknowledged_at=ack.acknowledged_at,
+        )
+        await self._submit({"table": AcknowledgementRow.__tablename__, "rows": [row]})
 
     async def persist_replay(self, session_model: Any, progress: Any) -> None:
         await self._upsert(
@@ -684,15 +702,13 @@ class DatabaseRuntimeStore:
         )
 
     async def persist_stream(self, envelope: Any) -> None:
-        async with self._factory.begin() as session:
-            session.add(
-                StreamJournalRow(
-                    stream_sequence=envelope.stream_sequence,
-                    emitted_at=envelope.emitted_at,
-                    mission_id=envelope.mission_id,
-                    payload_json=envelope.model_dump_json(),
-                )
-            )
+        row = dict(
+            stream_sequence=envelope.stream_sequence,
+            emitted_at=envelope.emitted_at,
+            mission_id=envelope.mission_id,
+            payload_json=envelope.model_dump_json(),
+        )
+        await self._submit({"table": StreamJournalRow.__tablename__, "rows": [row]})
 
     async def persist_counters(self, counters: Any) -> None:
         await self._upsert(
@@ -758,17 +774,10 @@ class DatabaseRuntimeStore:
         conflict_columns: list[Any],
         conflict_column: Any,
     ) -> None:
-        async with self._factory.begin() as session:
-            statement = (
-                pg_insert(model)
-                .values(values)
-                .on_conflict_do_update(
-                    index_elements=conflict_columns,
-                    set_={
-                        key: value
-                        for key, value in values.items()
-                        if key not in {"id", "mission_id", "replay_id", "report_id"}
-                    },
-                )
-            )
-            await session.execute(statement)
+        await self._submit(
+            {
+                "table": model.__tablename__,
+                "rows": [values],
+                "update_on": [col.key for col in conflict_columns],
+            }
+        )

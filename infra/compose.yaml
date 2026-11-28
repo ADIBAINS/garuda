@@ -5,7 +5,7 @@ services:
       POSTGRES_DB: garuda
       POSTGRES_USER: garuda
       POSTGRES_PASSWORD: ${GARUDA_POSTGRES_PASSWORD:-change-me}
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ["127.0.0.1:${GARUDA_DB_PORT:-5432}:5432"]
     volumes: ["garuda-db:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U garuda -d garuda"]
@@ -13,6 +13,7 @@ services:
       timeout: 3s
       retries: 20
   api:
+    image: ${GARUDA_API_IMAGE:-garuda-api:local}
     build:
       context: ..
       dockerfile: infra/docker/api.Dockerfile
@@ -20,9 +21,9 @@ services:
       GARUDA_DATABASE_URL: postgresql+psycopg://garuda:${GARUDA_POSTGRES_PASSWORD:-change-me}@db:5432/garuda
       GARUDA_HOST: 0.0.0.0
       GARUDA_MODEL_REGISTRY: /app/training/registry/phase3-v1
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${GARUDA_API_PORT:-8000}:8000"]
     volumes:
-      - ../runtime:/app/runtime
+      - ${GARUDA_RUNTIME_DIR:-../runtime}:/app/runtime
     depends_on:
       db:
         condition: service_healthy
@@ -32,10 +33,11 @@ services:
       timeout: 3s
       retries: 10
   dashboard:
+    image: ${GARUDA_WEB_IMAGE:-garuda-dashboard:local}
     build:
       context: ..
       dockerfile: infra/docker/dashboard.Dockerfile
-    ports: ["127.0.0.1:5173:8080"]
+    ports: ["127.0.0.1:${GARUDA_WEB_PORT:-5173}:8080"]
     depends_on:
       api:
         condition: service_healthy

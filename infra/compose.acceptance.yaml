@@ -1,0 +1,8 @@
+services:
+  api:
+    environment:
+      GARUDA_ACCEPTANCE_TRACE_DIR: /app/runtime/transmissions
+      GARUDA_SPOOL_CAP_BYTES: ${GARUDA_SPOOL_CAP_BYTES:-2147483648}
+networks:
+  default:
+    internal: true

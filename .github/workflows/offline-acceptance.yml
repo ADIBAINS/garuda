@@ -1,0 +1,32 @@
+name: Offline acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.9"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.15.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: pnpm
+      - run: uv sync --all-packages --dev --frozen
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @garuda/dashboard exec playwright install --with-deps chromium
+      - run: docker compose -f infra/compose.yaml pull db
+      - run: docker compose -f infra/compose.yaml build
+      - run: make validate-acceptance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-acceptance
+          path: validation/.scratch/acceptance

@@ -73,6 +73,16 @@
       ],
       "default": null,
       "description": "Required configuration for start."
+    },
+    "transport": {
+      "default": "simulator",
+      "enum": [
+        "simulator",
+        "socketcan",
+        "capture"
+      ],
+      "title": "Transport",
+      "type": "string"
     }
   },
   "required": [

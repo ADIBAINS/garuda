@@ -7,6 +7,7 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 STEPS = (
@@ -24,8 +25,37 @@ STEPS = (
 def main() -> int:
     """Run the portable eight-step demo evidence check."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--api", default=None, help="optional running loopback API URL")
+    parser.add_argument("--api", default=None, help="running Garuda API base including /api/v1")
     args = parser.parse_args()
+    if args.api:
+        base = args.api.rstrip("/")
+        with urlopen(base + "/system/health", timeout=10) as response:
+            health = json.load(response)
+        if not health["synthetic"]:
+            raise RuntimeError("Expected a synthetic Garuda runtime")
+        request = Request(
+            base + "/missions/control",
+            data=json.dumps(
+                {
+                    "action": "start",
+                    "transport": "capture",
+                    "config": {
+                        "profile": "endurance",
+                        "seed": 7,
+                        "duration_us": 200_000,
+                        "engine_config_version": "1.0.0",
+                        "fault_schedule_version": "library-v1",
+                    },
+                }
+            ).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urlopen(request, timeout=10) as response:
+            started = json.load(response)
+        if not started["accepted"]:
+            raise RuntimeError(started["detail"])
+        print(f"Capture mission started at {base} with ID {started['status']['mission_id']}")
+        return 0
     subprocess.run(
         ["uv", "run", "python", "scripts/validation/harness.py", "demo"], cwd=ROOT, check=True
     )
@@ -35,10 +65,6 @@ def main() -> int:
         if not observed["name"].casefold().startswith(expected.split(" (")[0].casefold()):
             raise RuntimeError(f"step {number} drift")
         print(f"{number}. {expected}: {observed['status']}")
-    if args.api:
-        print(
-            f"Running API orchestration requested at {args.api}; use docs/demo-runbook.md curl commands."
-        )
     print("SYNTHETIC ONLY — no certification, production accuracy, or real-engine claim.")
     return 0
 

@@ -12,7 +12,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 from garuda_advisories import AdvisoryTable
-from garuda_analytics import AnalyticsEngine
+from garuda_analytics import AnalyticsEngine, FeatureExtractor
 from garuda_can_gateway import MissionRegistry
 from garuda_contracts.replay import (
     ReplayControl,
@@ -34,15 +34,11 @@ from garuda_contracts.system import PersistenceStatus
 from garuda_replay import ReplayOrchestrator
 from garuda_reporting import ReportData, ReportStore, pdf_capability
 
+from garuda_api.persistence.status import current_status
 from garuda_api.runtime import RuntimeState
 from garuda_api.runtime_live import create_runtime_pipeline
 
 router = APIRouter(tags=["replay-report-resilience"])
-
-
-async def _replay_sleeper(seconds: float) -> None:
-    """Keep interactive replay controllable without matching wall-clock mission time."""
-    await asyncio.sleep(min(seconds / 10.0, 0.05))
 
 
 def _mission_exists(mission_id: UUID, request: Request) -> None:
@@ -51,7 +47,20 @@ def _mission_exists(mission_id: UUID, request: Request) -> None:
         raise HTTPException(404, "mission not found or not owned by this runtime")
 
 
-async def _record_replay_progress(runtime: RuntimeState, progress: ReplayProgress) -> None:
+async def _record_replay_progress(
+    runtime: RuntimeState, progress: ReplayProgress, *, force: bool = False
+) -> None:
+    previous = runtime.replay_progress.get(progress.replay_id)
+    if (
+        not force
+        and previous is not None
+        and previous.state == progress.state == ReplayState.RUNNING
+        and previous.speed == progress.speed
+        and previous.mission_time_us
+        <= progress.mission_time_us
+        < previous.mission_time_us + 200_000
+    ):
+        return
     runtime.replay_progress[progress.replay_id] = progress
     session = runtime.replays.get(progress.replay_id)
     if session is not None:
@@ -71,8 +80,7 @@ async def _record_replay_progress(runtime: RuntimeState, progress: ReplayProgres
 
 async def _run_replay_worker(worker: ReplayOrchestrator, runtime: RuntimeState) -> None:
     try:
-        progress = await worker.run()
-        await _record_replay_progress(runtime, progress)
+        await worker.run()
     except asyncio.CancelledError:
         raise
     except Exception as exc:
@@ -95,6 +103,10 @@ async def replay_start(start: ReplayStart, request: Request) -> ReplaySession:
     _mission_exists(start.mission_id, request)
     runtime = cast(RuntimeState, request.app.state.runtime)
     frames = tuple(runtime.raw_frames.get(start.mission_id, ()))
+    if start.mission_id in runtime.mission_workers:
+        raise HTTPException(409, "mission is still recording")
+    if not frames:
+        raise HTTPException(409, "mission has no recorded frames")
     replay_id = uuid5(NAMESPACE_URL, f"replay:{start.mission_id}:{len(runtime.replays)}")
     session = ReplaySession(
         replay_id=replay_id,
@@ -123,31 +135,28 @@ async def replay_start(start: ReplayStart, request: Request) -> ReplaySession:
     runtime.replay_progress[replay_id] = progress
     if runtime.store is not None:
         await runtime.store.persist_replay(session, progress)
-    if frames:
-        registry = MissionRegistry()
-        registry.register(start.mission_id)
-        analytics = cast(AnalyticsEngine, request.app.state.analytics)
-        advisory_table = cast(
-            AdvisoryTable | None, getattr(request.app.state, "advisory_table", None)
-        )
-        worker = ReplayOrchestrator(
-            session,
-            frames,
-            registry,
-            lambda: create_runtime_pipeline(
-                runtime,
-                analytics,
-                start.mission_id,
-                advisory_table,
-            ),
-            sleeper=_replay_sleeper,
-            progress_sink=lambda item: _record_replay_progress(runtime, item),
-        )
-        runtime.replay_workers[replay_id] = worker
-        runtime.replay_tasks[replay_id] = asyncio.create_task(_run_replay_worker(worker, runtime))
+    registry = MissionRegistry()
+    registry.register(start.mission_id)
+    analytics = cast(AnalyticsEngine, request.app.state.analytics)
+    advisory_table = cast(AdvisoryTable | None, getattr(request.app.state, "advisory_table", None))
+    worker = ReplayOrchestrator(
+        session,
+        frames,
+        registry,
+        lambda: create_runtime_pipeline(
+            RuntimeState(),
+            AnalyticsEngine(FeatureExtractor(analytics.extractor.channels), analytics.model),
+            start.mission_id,
+            advisory_table,
+        ),
+        sleeper=asyncio.sleep,
+        progress_sink=lambda item: _record_replay_progress(runtime, item),
+    )
     envelope = runtime.journal.append(ReplayPayload(data=progress), start.mission_id)
     if runtime.store is not None:
         await runtime.store.persist_stream(envelope)
+    runtime.replay_workers[replay_id] = worker
+    runtime.replay_tasks[replay_id] = asyncio.create_task(_run_replay_worker(worker, runtime))
     runtime.audit.append(f"replay_created:{replay_id}")
     return session
 
@@ -170,58 +179,32 @@ async def replay_control(
         progress = runtime.replay_progress[replay_id]
     except KeyError as exc:
         raise HTTPException(404, "replay not found") from exc
-    transitions = {
-        "pause": ({ReplayState.RUNNING}, ReplayState.PAUSED),
-        "resume": ({ReplayState.PAUSED}, ReplayState.RUNNING),
-        "stop": (
-            {ReplayState.CREATED, ReplayState.RUNNING, ReplayState.PAUSED},
-            ReplayState.STOPPED,
-        ),
-    }
-    update: dict[str, object] = {}
-    if control.action in transitions:
-        allowed, target = transitions[control.action]
-        if session.state not in allowed:
-            raise HTTPException(409, f"cannot {control.action} replay in {session.state}")
-        update["state"] = target
-        worker = runtime.replay_workers.get(replay_id)
-        if worker is not None:
-            if control.action == "pause":
-                progress = await worker.pause()
-            elif control.action == "resume":
-                progress = await worker.resume()
-            elif control.action == "stop":
-                progress = await worker.stop()
-    elif control.action == "seek":
-        assert control.seek_us is not None
-        if control.seek_us > progress.total_time_us:
-            raise HTTPException(422, "seek outside mission bounds")
-        update["mission_time_us"] = control.seek_us
-        # A running worker owns deterministic rebuild; portable API records requested boundary.
-        worker = runtime.replay_workers.get(replay_id)
-        if worker is not None:
+    worker = runtime.replay_workers.get(replay_id)
+    if worker is None:
+        raise HTTPException(409, f"replay is {session.state.value}")
+    try:
+        if control.action == "pause":
+            return cast(ReplayProgress, await worker.pause())
+        if control.action == "resume":
+            return cast(ReplayProgress, await worker.resume())
+        if control.action == "stop":
+            return cast(ReplayProgress, await worker.stop())
+        if control.action == "seek":
+            assert control.seek_us is not None
+            if control.seek_us > worker.total_time_us:
+                raise HTTPException(422, "seek outside mission bounds")
             progress = await worker.seek(control.seek_us)
-    elif control.action == "speed":
+            if runtime.replay_progress[replay_id] != progress:
+                await _record_replay_progress(runtime, progress, force=True)
+            return cast(ReplayProgress, progress)
         assert control.speed is not None
-        update["speed"] = control.speed
-        worker = runtime.replay_workers.get(replay_id)
-        if worker is not None:
+        async with worker.lock:
             worker.set_speed(control.speed)
             progress = worker.progress
-    session = session.model_copy(
-        update={key: value for key, value in update.items() if key in {"state", "speed"}}
-    )
-    progress = progress.model_copy(update=update)
-    runtime.replays[replay_id] = session
-    runtime.replay_progress[replay_id] = progress
-    envelope = runtime.journal.append(ReplayPayload(data=progress), session.mission_id)
-    if runtime.store is not None:
-        await runtime.store.persist_stream(envelope)
-    runtime.audit.append(f"replay_control:{replay_id}:{control.action}")
-    if runtime.store is not None:
-        await runtime.store.persist_replay(session, progress)
-        await runtime.store.persist_counters(runtime.counters)
-    return cast(ReplayProgress, progress)
+            await _record_replay_progress(runtime, progress)
+            return cast(ReplayProgress, progress)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 @router.get("/reports", response_model=ReportList)
@@ -320,14 +303,13 @@ async def report_download(report_id: UUID, format: ReportFormat, request: Reques
 
 @router.get("/persistence/status", response_model=PersistenceStatus)
 async def persistence_status(request: Request) -> PersistenceStatus:
-    return cast(PersistenceStatus, request.app.state.runtime.persistence)
+    return current_status(request.app.state)
 
 
 @router.post("/persistence/recover", response_model=PersistenceStatus)
 async def persistence_recover(request: Request) -> PersistenceStatus:
-    adapter = getattr(request.app.state, "resilient_persistence", None)
-    if adapter is None:
-        return cast(PersistenceStatus, request.app.state.runtime.persistence)
-    await adapter.recover()
-    request.app.state.runtime.audit.append("persistence_recovery_requested")
-    return cast(PersistenceStatus, request.app.state.runtime.persistence)
+    store = request.app.state.runtime.store
+    if store is not None:
+        await store.recover()
+        request.app.state.runtime.audit.append("persistence_recovery_requested")
+    return current_status(request.app.state)

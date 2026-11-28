@@ -11,6 +11,7 @@ node_modules/
 dist/
 *.tsbuildinfo
 playwright-report/
+/.playwright-mcp/
 test-results/
 /runtime/
 /validation/.scratch/

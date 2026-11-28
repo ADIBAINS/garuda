@@ -161,3 +161,31 @@ async def test_publisher_failure_audits_without_raising() -> None:
     # Structural objects are irrelevant because failure happens before access.
     await publisher.publish(None, None)  # type: ignore[arg-type]
     assert publisher.audit.failed == 1 and publisher.audit.backlog == 1
+
+
+@pytest.mark.asyncio
+async def test_recovery_after_lost_ack_and_capacity_pause(tmp_path: Path) -> None:
+    import asyncio
+
+    # The first database transaction commits before the connection drops.
+    rows = {}
+    available = False
+
+    async def write(key: str, data: bytes) -> None:
+        if available or key == "first":
+            rows.setdefault(key, data)
+        if not available:
+            raise OSError("connection lost")
+
+    spool = SQLiteSpool(tmp_path / "outage.db", 1_000_000)
+    adapter = ResilientPersistence(write, spool)
+    await adapter.submit("first", b"1")
+    spool.cap_bytes = spool.state.bytes_used
+    blocked = asyncio.create_task(adapter.submit("second", b"2"))
+    await asyncio.sleep(0)
+    assert adapter.input_paused and not blocked.done()
+    available = True
+    assert await adapter.recover() == 1
+    await asyncio.wait_for(blocked, 1)
+    assert list(rows.items()) == [("first", b"1"), ("second", b"2")]
+    assert not spool.pending_count and not adapter.input_paused

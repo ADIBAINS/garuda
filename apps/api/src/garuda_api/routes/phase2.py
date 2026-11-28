@@ -2,14 +2,17 @@
 # ruff: noqa: D103
 
 import asyncio
+from contextlib import aclosing
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import cast
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from garuda_advisories import AdvisoryTable
 from garuda_analytics import AnalyticsEngine
-from garuda_can_gateway import default_catalog
+from garuda_can_gateway import CaptureFile, default_catalog
+from garuda_can_gateway.adapters import SocketCanAdapter
 from garuda_contracts.api import (
     AdvisoryList,
     ControlResult,
@@ -31,8 +34,10 @@ from garuda_contracts.system import (
 )
 from garuda_simulator import FaultSpec, MissionRunner, SimulationConfig
 
+from garuda_api.persistence.status import current_status
 from garuda_api.runtime import RuntimeState
 from garuda_api.runtime_live import RuntimeClock, create_runtime_pipeline
+from garuda_api.transport import simulator_frames, socketcan_frames
 
 router = APIRouter(tags=["phase2"])
 
@@ -81,6 +86,8 @@ async def _run_synthetic_mission(
     advisory_table: AdvisoryTable | None,
     mission_id: UUID,
     config: SimulationConfig,
+    transport: str,
+    trace_dir: Path | None,
 ) -> None:
     clock = RuntimeClock()
     pipeline = create_runtime_pipeline(
@@ -91,36 +98,54 @@ async def _run_synthetic_mission(
     )
     store = runtime.store
     try:
-        frames, _truth = MissionRunner(default_catalog(), config).run()
+        if transport == "capture":
+            frames = CaptureFile.read(Path("tests/fixtures/phase1/healthy_endurance.gcap"))
+        else:
+            frames, _truth = MissionRunner(default_catalog(), config).run()
+        source = (
+            SourceKind.LIVE_CAN
+            if transport == "socketcan"
+            else SourceKind.REPLAY
+            if transport == "capture"
+            else SourceKind.SIMULATOR
+        )
+        stream = (
+            socketcan_frames(frames, mission_id, trace_dir)
+            if transport == "socketcan"
+            else simulator_frames(frames)
+        )
         runtime.counters = pipeline.gateway.counters.model_copy(update={"produced": len(frames)})
         status = runtime.statuses[mission_id]
-        for index, frame in enumerate(frames, start=1):
-            current = runtime.statuses.get(mission_id)
-            if current is None or current.state != MissionState.RUNNING:
-                break
-            await pipeline.process_frame(frame, clock, SourceKind.SIMULATOR)
-            if index % 500 == 0:
-                latest_time = max(
-                    (
-                        sample.mission_time_us
-                        for sample in runtime.telemetry
-                        if sample.mission_id == mission_id
-                    ),
-                    default=status.mission_time_us,
-                )
-                runtime.statuses[mission_id] = status.model_copy(
-                    update={"mission_time_us": latest_time}
-                )
-                runtime.counters = pipeline.gateway.counters.model_copy(
-                    update={"produced": len(frames), "replayed": runtime.counters.replayed}
-                )
-                if store is not None:
-                    await store.save_mission(
-                        runtime.missions[mission_id], runtime.statuses[mission_id]
+        async with aclosing(stream):
+            index = 0
+            async for frame in stream:
+                index += 1
+                current = runtime.statuses.get(mission_id)
+                if current is None or current.state != MissionState.RUNNING:
+                    break
+                await pipeline.process_frame(frame, clock, source)
+                if index % 500 == 0:
+                    latest_time = max(
+                        (
+                            sample.mission_time_us
+                            for sample in runtime.telemetry
+                            if sample.mission_id == mission_id
+                        ),
+                        default=status.mission_time_us,
                     )
-                    await store.persist_counters(runtime.counters)
-                await asyncio.sleep(0)
-        await pipeline.flush(clock, SourceKind.SIMULATOR)
+                    runtime.statuses[mission_id] = status.model_copy(
+                        update={"mission_time_us": latest_time}
+                    )
+                    runtime.counters = pipeline.gateway.counters.model_copy(
+                        update={"produced": len(frames), "replayed": runtime.counters.replayed}
+                    )
+                    if store is not None:
+                        await store.save_mission(
+                            runtime.missions[mission_id], runtime.statuses[mission_id]
+                        )
+                        await store.persist_counters(runtime.counters)
+                    await asyncio.sleep(0)
+        await pipeline.flush(clock, source)
         latest_time = max(
             (
                 sample.mission_time_us
@@ -143,7 +168,6 @@ async def _run_synthetic_mission(
             update={"produced": len(frames), "replayed": runtime.counters.replayed}
         )
         if store is not None:
-            await store.flush()
             await store.save_mission(runtime.missions[mission_id], runtime.statuses[mission_id])
             await store.persist_counters(runtime.counters)
     except asyncio.CancelledError:
@@ -153,7 +177,6 @@ async def _run_synthetic_mission(
                 update={"state": MissionState.STOPPED}
             )
             if store is not None:
-                await store.flush()
                 await store.save_mission(runtime.missions[mission_id], runtime.statuses[mission_id])
         raise
     except Exception as exc:
@@ -161,7 +184,6 @@ async def _run_synthetic_mission(
         if current is not None:
             runtime.statuses[mission_id] = current.model_copy(update={"state": MissionState.FAILED})
             if store is not None:
-                await store.flush()
                 await store.save_mission(runtime.missions[mission_id], runtime.statuses[mission_id])
         runtime.audit.append(f"mission_failed:{mission_id}:{type(exc).__name__}:{exc}")
     finally:
@@ -204,7 +226,30 @@ async def mission_control(control: MissionControl, request: Request) -> ControlR
             _fault_specs(control.config.fault_schedule_version, control.config.duration_us),
             engine_version=control.config.engine_config_version,
         )
+        if control.transport == "capture":
+            sim_config = SimulationConfig(control.config.profile, 7, 200_000)
+            if (
+                control.config.profile.value != "endurance"
+                or control.config.seed != 7
+                or control.config.duration_us != 200_000
+                or control.config.engine_config_version != sim_config.engine_version
+                or control.config.fault_schedule_version != "library-v1"
+            ):
+                raise HTTPException(
+                    422, "capture requires the healthy endurance fixture configuration"
+                )
+        if control.transport == "socketcan":
+            try:
+                with SocketCanAdapter("vcan0"):
+                    pass
+            except (OSError, RuntimeError) as exc:
+                raise HTTPException(503, "vcan0 is unavailable") from exc
         mission_id = sim_config.mission_id
+        if mission_id in request.app.state.runtime.missions:
+            return ControlResult(
+                accepted=False,
+                detail="A recording already exists for this configuration. Choose a different seed.",
+            )
         now = datetime.now(UTC)
         request.app.state.runtime.missions[mission_id] = Mission(
             mission_id=mission_id,
@@ -215,7 +260,11 @@ async def mission_control(control: MissionControl, request: Request) -> ControlR
                 sequence=0,
                 config_version=control.config.engine_config_version,
                 model_version="phase3-v1",
-                source=SourceKind.SIMULATOR,
+                source={
+                    "simulator": SourceKind.SIMULATOR,
+                    "socketcan": SourceKind.LIVE_CAN,
+                    "capture": SourceKind.REPLAY,
+                }[control.transport],
             ),
             config=control.config,
             started_at=now,
@@ -233,7 +282,15 @@ async def mission_control(control: MissionControl, request: Request) -> ControlR
             AdvisoryTable | None, getattr(request.app.state, "advisory_table", None)
         )
         runtime.mission_workers[mission_id] = asyncio.create_task(
-            _run_synthetic_mission(runtime, analytics, advisory_table, mission_id, sim_config)
+            _run_synthetic_mission(
+                runtime,
+                analytics,
+                advisory_table,
+                mission_id,
+                sim_config,
+                control.transport,
+                request.app.state.settings.acceptance_trace_dir,
+            )
         )
         return ControlResult(accepted=True, status=status, detail="synthetic mission started")
     running_status = next(
@@ -383,9 +440,9 @@ async def metadata() -> RuntimeMetadata:
 async def system_status(request: Request) -> SystemStatus:
     reasons = request.app.state.degraded_reasons
     model_degraded = request.app.state.analytics.circuit.open
-    persistence = request.app.state.runtime.persistence.model_copy(
-        update={"database_available": request.app.state.database_ready}
-    )
+    persistence = current_status(request.app.state)
+    if not persistence.database_available and not reasons:
+        reasons = ["database_unavailable"]
     return SystemStatus(
         health=SystemHealth(
             service="api",
@@ -398,7 +455,7 @@ async def system_status(request: Request) -> SystemStatus:
             active=bool(reasons) or model_degraded,
             reason=",".join(reasons) or request.app.state.analytics.circuit.reason,
             rule_only=model_degraded,
-            persistence_spooling=not request.app.state.database_ready,
+            persistence_spooling=persistence.backlog_batches > 0,
             rul_available=not model_degraded,
         ),
         persistence=persistence,

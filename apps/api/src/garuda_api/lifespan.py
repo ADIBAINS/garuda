@@ -12,7 +12,7 @@ from garuda_analytics import AnalyticsEngine, ArtifactRuntime, FeatureExtractor
 from garuda_can_gateway import default_catalog
 from sqlalchemy import text
 
-from garuda_api.persistence import DatabaseRuntimeStore, create_engine, session_factory
+from garuda_api.persistence import DatabaseRuntimeStore, SQLiteSpool, create_engine, session_factory
 from garuda_api.runtime import RuntimeState
 from garuda_api.settings import get_settings
 
@@ -48,17 +48,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if engine is None:
         app.state.degraded_reasons.append("database_unavailable")
     else:
+        spool = SQLiteSpool(report_root.parent / "outage.sqlite", settings.spool_cap_bytes)
+        store = DatabaseRuntimeStore(session_factory(engine), spool)
+        # Rebuild from durable history before accepting a new stream sequence.
         try:
             async with engine.connect() as connection:
                 await connection.execute(text("SELECT 1"))
-            app.state.database_ready = True
-            store = DatabaseRuntimeStore(session_factory(engine))
+            while spool.pending_count:
+                if not await store.queue.recover(limit=500):
+                    raise RuntimeError("cannot recover pending writes")
             await store.hydrate(app.state.runtime)
-            app.state.runtime.store = store
-            app.state.store = store
-        except Exception:
-            app.state.database_ready = False
-            app.state.degraded_reasons.append("database_hydration_failed")
+        except BaseException:
+            spool.connection.close()
+            await engine.dispose()
+            raise
+        app.state.database_ready = True
+        app.state.runtime.store = store
+        app.state.store = store
     if not settings.can_required:
         app.state.can_ready = True
     else:
@@ -76,5 +82,5 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             await asyncio.gather(*tasks, return_exceptions=True)
         if engine is not None:
             if app.state.store is not None:
-                await app.state.store.flush()
+                app.state.store.queue.spool.connection.close()
             await engine.dispose()

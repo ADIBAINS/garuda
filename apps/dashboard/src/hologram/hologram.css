@@ -1,0 +1,315 @@
+.holo {
+  color: #dcebf3;
+  background: #080e15;
+  padding: 24px;
+  border: 1px solid #293e50;
+  border-radius: 12px;
+}
+.holo-heading,
+.holo-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.holo-heading > div {
+  margin-inline-end: auto;
+}
+.holo-heading h1 {
+  margin: 4px 0 12px;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+}
+.holo-heading small,
+.holo-status strong {
+  color: #72e2eb;
+  letter-spacing: 0.06em;
+}
+.holo a {
+  color: #a3e7ec;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.holo-status {
+  font-size: 0.85rem;
+  padding: 12px 0;
+  border-block: 1px solid #293e50;
+}
+.holo-panel {
+  padding: 16px;
+  margin-top: 16px;
+  background: #101924;
+  border: 1px solid #293e50;
+  border-radius: 8px;
+  overflow: auto;
+}
+.holo table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.holo th,
+.holo td {
+  padding: 0.6rem;
+  border-bottom: 1px solid #293e50;
+}
+.holo td small {
+  color: #a3b8c8;
+}
+.holo-stage {
+  height: clamp(340px, 55vh, 620px);
+  margin-top: 16px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #293e50;
+  border-radius: 8px;
+}
+.holo-stage-label {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  pointer-events: none;
+  color: #87d9e6;
+  font:
+    0.75rem ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+}
+.holo-fallback {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  height: 100%;
+  color: #a3b8c8;
+}
+.holo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.holo-actions button,
+.holo-panel button {
+  color: #dcebf3;
+  border: 1px solid #325061;
+  background: #13202b;
+  border-radius: 5px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+.holo-actions button[aria-pressed="true"] {
+  border-color: #72e2eb;
+  color: #9efaff;
+}
+.holo-note,
+.holo-channel dt {
+  color: #a3b8c8;
+  font-size: 0.8rem;
+}
+.holo-channel {
+  border-bottom: 1px solid #293e50;
+  margin-bottom: 0.6rem;
+}
+.holo-channel > span {
+  margin-left: 12px;
+  color: #a3b8c8;
+}
+.holo-channel dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.holo-channel dd {
+  margin: 0.25rem 0 0;
+}
+.holo-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.holo-scores button {
+  border: 1px solid #385465;
+  border-radius: 5px;
+  padding: 0.5rem 0.65rem;
+  background: #101924;
+  color: #dcebf3;
+  cursor: pointer;
+}
+.holo-scores strong {
+  color: #73dbc3;
+  margin-left: 0.45rem;
+}
+.holo-scores [data-tone="warning"] strong {
+  color: #e8ad60;
+}
+.holo-scores [data-tone="danger"] strong,
+.holo-event.critical button {
+  color: #f16d6b;
+}
+.holo-scores [data-tone="missing"] strong {
+  color: #a3b8c8;
+}
+.holo-event.warning button,
+.holo-event.watch button {
+  color: #e8ad60;
+}
+.holo-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin-block: 0.8rem;
+}
+.holo-readouts > div {
+  display: grid;
+  gap: 0.2rem;
+}
+.holo-readouts small,
+.holo-ladder {
+  color: #a3b8c8;
+}
+.holo-readouts strong {
+  color: #a5f3f9;
+  font-variant-numeric: tabular-nums;
+}
+.holo-ladder {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+.holo-ladder meter {
+  width: min(100%, 360px);
+}
+.holo-environment canvas,
+.holo-environment progress {
+  width: min(100%, 620px);
+  display: block;
+}
+.holo-mode {
+  color: #dcebf3;
+  background: #13202b;
+  border: 1px solid #325061;
+  padding: 0.4rem 0.65rem;
+  border-radius: 5px;
+}
+.holo-node {
+  display: block;
+  white-space: nowrap;
+  border: 1px solid #4a7889;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  background: #0a131b;
+  color: #b6ecf1;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+.holo-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 0.8rem;
+}
+.holo-counts > div {
+  border-inline-start: 1px solid #416070;
+  padding-inline-start: 0.6rem;
+}
+.holo-counts dt {
+  color: #a3b8c8;
+  font-size: 0.8rem;
+}
+.holo-counts dd {
+  font-size: 1.2rem;
+  margin: 0.35rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.holo-pyramid {
+  position: relative;
+  height: min(82vh, 850px);
+  min-height: 400px;
+  color: #bdf7fb;
+  background: #000;
+}
+.holo-pyramid:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+}
+.holo-reflections {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.holo-reflection-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  font:
+    700 clamp(7px, 1.2vmin, 14px) ui-monospace,
+    monospace;
+  color: #bdf7fb;
+  white-space: nowrap;
+}
+.holo-reflection-label span {
+  display: block;
+}
+.holo-calibrate {
+  position: absolute;
+  inset: auto 0.6rem 0.6rem;
+  z-index: 1;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.holo-calibrate label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.holo-spectrum {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+.holo-spectrum > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr) minmax(5rem, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+.holo-spectrum meter {
+  width: 100%;
+  accent-color: #70edf1;
+}
+.holo-spectrum strong {
+  grid-column: 3;
+}
+.holo-limit {
+  display: block;
+  margin-top: 0.3rem;
+  color: #a3b8c8;
+}
+.holo-reflections {
+  container-type: size;
+}
+.holo [aria-pressed="true"] {
+  outline-color: #75e5ef;
+}
+.holo button:focus-visible,
+.holo a:focus-visible,
+.holo-calibrate :focus-visible {
+  outline: 2px solid #8ae9f4;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .holo {
+    padding: 12px;
+  }
+  .holo-status,
+  .holo-heading {
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .holo-counts {
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  }
+}

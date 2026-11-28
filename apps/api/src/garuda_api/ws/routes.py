@@ -20,7 +20,7 @@ async def stream(websocket: WebSocket, last_sequence: int = Query(0, ge=0)) -> N
             try:
                 # Polling lets publishers deliver new journal entries without a
                 # second in-process consumer or an unbounded per-client queue.
-                message = await asyncio.wait_for(websocket.receive_text(), timeout=0.25)
+                message = await asyncio.wait_for(websocket.receive_text(), timeout=0.05)
             except TimeoutError:
                 continue
             if len(message) > 1024:
